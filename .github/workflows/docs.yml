@@ -8,6 +8,7 @@ on:
     paths:
       - docs/**
       - mkdocs.yml
+      - overrides/**
       - flic-button.yaml
       - flic_hub_module/config.js
       - .github/workflows/docs.yml

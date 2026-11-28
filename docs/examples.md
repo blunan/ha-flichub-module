@@ -1,3 +1,7 @@
+---
+description: The flic_click event and its data, with Home Assistant automations, a blueprint, a dashboard card and how to test without pressing a button.
+---
+
 # Automations and dashboards
 
 Every accepted click fires a `flic_click` event in Home Assistant. This page shows the event's data, automations and a blueprint that react to it, how to test them without pressing a button, and a dashboard card for the button's entities.

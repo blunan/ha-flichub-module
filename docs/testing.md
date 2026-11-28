@@ -1,3 +1,7 @@
+---
+description: Test the Flic Hub module in Node.js with Jest by mocking the hub SDK's QuickJS runtime, and follow the conventions for writing new tests.
+---
+
 # Testing
 
 The deployable module source in `flic_hub_module/` targets the [Flic Hub SDK](https://hubsdk.flic.io/static/documentation/) QuickJS runtime, not Node.js. Hub APIs like `require("buttons")` and `http.makeRequest` do not exist in Node.js.

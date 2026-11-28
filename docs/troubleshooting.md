@@ -1,3 +1,7 @@
+---
+description: Read the Flic Hub IDE console and fix common problems, from missing entities and failed requests to ignored clicks and phantom clicks.
+---
+
 # Troubleshooting
 
 Start with the console in the Flic Hub IDE: it shows failed requests and why the module ignored a click. This page explains how to read it, then covers the most common problems and how to report one.

@@ -1,3 +1,7 @@
+---
+description: Set up a development environment for the Flic Hub module, check your changes, work on the documentation and release new versions.
+---
+
 # Contributing & releases
 
 This page covers how to set up a development environment, check your changes, work on the documentation, and release new versions.
@@ -47,6 +51,7 @@ Run both `npm run lint` and `npm run test:coverage` before opening a pull reques
 |-- .github/workflows/             CI: tests, the documentation site, and releases
 |-- docs/                          Documentation site source and its locked build tool
 |-- flic_hub_module/               The module users paste into the Flic Hub IDE
+|-- overrides/                     Docs theme override: search and link-preview metadata
 |-- test/                          Jest tests and the Flic Hub SDK mocks
 |-- .release-please-manifest.json  The last released version, kept by release-please
 |-- AGENTS.md                      Instructions for AI coding agents
@@ -76,7 +81,7 @@ The Jest suite mocks the hub's `buttons` and `http` modules, so the module's fil
 
 ## Working on documentation { #documentation }
 
-Documentation is built with [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) from `docs/` and `mkdocs.yml`, published at [ha-flichub-module.blunan.com](https://ha-flichub-module.blunan.com/). The README covers quick setup and usage for end users; the docs site provides comprehensive reference. Preview it in the first environment that works:
+Documentation is built with [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) from `docs/`, `overrides/` and `mkdocs.yml`, published at [ha-flichub-module.blunan.com](https://ha-flichub-module.blunan.com/). The README covers quick setup and usage for end users; the docs site provides comprehensive reference. Preview it in the first environment that works:
 
 1. **Dev container:** run the commands below; VS Code forwards port 8000.
 2. **Throwaway container:** without the dev container, preview it on the same Python version as CI (`python-version` in `.github/workflows/docs.yml`):
