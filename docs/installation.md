@@ -1,3 +1,7 @@
+---
+description: Install the Flic Hub module by pasting its files into the hub's Online IDE, check that it reaches Home Assistant, and update or remove it.
+---
+
 # Installation
 
 The module runs on your Flic Hub. To install it, create a module in the hub's Online IDE and paste in the files from the [`flic_hub_module`](https://github.com/blunan/ha-flichub-module/tree/main/flic_hub_module) folder of this repository.

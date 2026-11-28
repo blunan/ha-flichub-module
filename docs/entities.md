@@ -1,3 +1,7 @@
+---
+description: The button state, battery and connectivity entities the Flic Hub module creates in Home Assistant for each paired button, and when they update.
+---
+
 # Entities
 
 The module creates three entities for each paired button. Entity IDs derive from the button's Bluetooth address without colons (`flic_<address>`):

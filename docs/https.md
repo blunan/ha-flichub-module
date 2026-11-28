@@ -1,3 +1,7 @@
+---
+description: Choose the certificate settings for your Home Assistant setup, from plain HTTP and public certificates to self-signed ones and your own CA.
+---
+
 # HTTPS and certificates
 
 The certificate settings in `config.js` depend on how Home Assistant is served. Find your setup in the first table, then follow its section below:

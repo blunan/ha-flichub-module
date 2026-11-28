@@ -1,3 +1,7 @@
+---
+description: How the Flic Hub module works inside, from QuickJS button events and click filtering to its Home Assistant REST API requests.
+---
+
 # How it works
 
 The module is CommonJS JavaScript running in the Flic Hub's QuickJS environment (supporting most of ES2023). It listens for button events via `buttons` and communicates with the Home Assistant REST API via `http`, as documented in the [Flic Hub SDK](https://hubsdk.flic.io/static/documentation/).

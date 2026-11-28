@@ -1,3 +1,7 @@
+---
+description: How the Flic Hub module filters clicks to one event per press, when it updates Home Assistant, and how it handles restarts and disconnections.
+---
+
 # How the module behaves
 
 This page describes how the module filters clicks, when it sends updates to Home Assistant, and what happens when the module starts, a button connects or disconnects, Home Assistant restarts, or you remove a button.

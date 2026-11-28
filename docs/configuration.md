@@ -1,3 +1,7 @@
+---
+description: Every setting in the module's config.js, from the Home Assistant connection and access token to click filtering, updates, logging and certificates.
+---
+
 # Configuration
 
 All settings live in `config.js`, which you edit in the Flic Hub IDE. This is the file as shipped:

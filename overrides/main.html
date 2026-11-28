@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{#-
+  Search and link-preview metadata from mkdocs.yml and each page's
+  description front matter. Google names a subdomain site from the WebSite
+  structured data on its home page; without it, Google can show the parent
+  domain's name instead.
+-#}
+{% block extrahead %}
+  {#- Google Search doesn't support SVG favicons. The SVG comes again, typed
+      and after the ICO, so browsers keep it. -#}
+  <link rel="icon" href="{{ 'favicon.ico' | url }}" sizes="32x32">
+  <link rel="icon" href="{{ config.theme.favicon | url }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ 'assets/apple-touch-icon.png' | url }}">
+  {#- The 404 page renders without a page. -#}
+  {%- if page and page.canonical_url %}
+    {%- set title = config.site_name if page.is_homepage else page.title | striptags %}
+    {%- set description = page.meta.description if page.meta and page.meta.description else config.site_description %}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ config.site_name | e }}">
+  <meta property="og:title" content="{{ title | e }}">
+  <meta property="og:description" content="{{ description | e }}">
+  <meta property="og:url" content="{{ page.canonical_url | e }}">
+  <meta property="og:image" content="{{ config.site_url }}assets/og-image.png">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
+  <meta property="og:image:alt" content="{{ config.site_name | e }}: site icon and address">
+  <meta name="twitter:card" content="summary_large_image">
+    {%- if page.is_homepage %}
+  <script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "WebSite", "name": config.site_name, "alternateName": config.extra.site_alternate_names, "url": config.site_url} | tojson }}</script>
+    {%- endif %}
+  {%- endif %}
+{% endblock %}

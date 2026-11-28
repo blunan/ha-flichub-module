@@ -1,3 +1,7 @@
+---
+description: Send Flic Button clicks, battery levels and connection status to Home Assistant straight from your Flic Hub, with no cloud, bridge or extra hardware.
+---
+
 # Flic Hub Module for Home Assistant
 
 Send your Flic Button clicks, battery levels, and connection status to Home Assistant straight from your Flic Hub. The module runs on the hub itself and talks to the [Home Assistant REST API](https://developers.home-assistant.io/docs/api/rest) directly: no cloud, no bridge, no extra hardware.
