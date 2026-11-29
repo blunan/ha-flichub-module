@@ -142,6 +142,18 @@ The lock is resolved on the Python version that `.github/workflows/docs.yml` ins
 - Updates are titled `chore(deps):` and release nothing: the module has no dependencies, so they only change development tooling.
 - The documentation's locked dependencies are [updated by hand](#docs-dependencies).
 
+### Dependency overrides
+
+`overrides` in `package.json` forces patched releases that Jest's dependencies don't allow on their own:
+
+| Override | Why |
+|---|---|
+| `glob` 14 | Jest requires `glob` 13, which bundles a `minimatch` with a [denial-of-service flaw](https://github.com/advisories/GHSA-g3hv-75wg-m249) that Dependabot can't see. `test-exclude` requires `glob` 10, which depends on an affected `minimatch`. |
+| `minimatch` 11 for `test-exclude` | `test-exclude` requires `minimatch` 10, which has the same flaw. |
+
+- Remove an override once the packages that need it accept the patched release themselves.
+- Don't replace these with a `minimatch` override alone: `glob` 10 then matches no files, and lint and tests still pass.
+
 ## Release process { #releases }
 
 Versions come from `.github/workflows/release.yml`, which runs [release-please](https://github.com/googleapis/release-please) on every push to `main`. Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/), and since `main` takes squash merges only, each title becomes the commit release-please reads:

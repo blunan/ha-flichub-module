@@ -12,9 +12,15 @@
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
-		"eslint": "^10.13.0",
+		"eslint": "^10.15.0",
 		"globals": "^17.13.0",
 		"jest": "^30.5.2"
+	},
+	"overrides": {
+		"glob": "^14.0.6",
+		"test-exclude": {
+			"minimatch": "^11.0.5"
+		}
 	},
 	"jest": {
 		"testEnvironment": "node",
