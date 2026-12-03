@@ -17,7 +17,7 @@
 		"jest": "^30.5.2"
 	},
 	"overrides": {
-		"glob": "^14.0.6",
+		"glob": "^15.0.0",
 		"test-exclude": {
 			"minimatch": "^11.0.5"
 		}
