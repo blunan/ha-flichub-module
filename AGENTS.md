@@ -37,7 +37,7 @@ Use the first option that works. Agents follow the same order: on a host with Do
 
 ### Dev container
 
-VS Code: **Reopen in Container**. It provides Node.js 26 and Python 3.14 (for the docs) and installs the development dependencies.
+VS Code: **Reopen in Container**. It provides Node.js 26 and Python 3.15 (for the docs) and installs the development dependencies.
 
 ### Throwaway container
 
@@ -248,7 +248,7 @@ Applies to README.md, AGENTS.md, docs and code comments.
   '
   ```
 - Embed real files with snippets (`--8<-- "path"`) instead of copying them, and add each embedded file to the `paths` filter in `.github/workflows/docs.yml`.
-- Preview and build it in the dev container, then a throwaway `python:3.14-slim-trixie` container, then a local venv, as documented in `docs/development.md`.
+- Preview and build it in the dev container, then a throwaway `python:3.15-slim-trixie` container, then a local venv, as documented in `docs/development.md`.
 
 ### Docs formatting
 

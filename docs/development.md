@@ -12,7 +12,7 @@ Use the first option that works: the dev container, then a throwaway container, 
 
 ### Dev container (recommended)
 
-The dev container provides Node.js 26 and Python 3.14 (for the docs), with all dependencies installed. You need [Docker](https://www.docker.com/) and VS Code with the [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension.
+The dev container provides Node.js 26 and Python 3.15 (for the docs), with all dependencies installed. You need [Docker](https://www.docker.com/) and VS Code with the [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension.
 
 1. Open the repository in VS Code.
 2. Select **Reopen in Container** when prompted.
@@ -87,13 +87,13 @@ Documentation is built with [Material for MkDocs](https://squidfunk.github.io/mk
 2. **Throwaway container:** without the dev container, preview it on the same Python version as CI (`python-version` in `.github/workflows/docs.yml`):
 
     ```sh
-    docker run --rm -it -p 127.0.0.1:8000:8000 -v "$PWD:/work:ro" -w /work python:3.14-slim-trixie \
+    docker run --rm -it -p 127.0.0.1:8000:8000 -v "$PWD:/work:ro" -w /work python:3.15-slim-trixie \
       sh -c 'pip install -q --root-user-action=ignore --require-hashes -r docs/requirements.txt && mkdocs serve -a 0.0.0.0:8000'
     ```
 
     Browse to `http://127.0.0.1:8000`. To run the strict build in the container, use `mkdocs build --strict --site-dir /tmp/site`, since the checkout is mounted read-only.
 
-3. **Local toolchain:** run the commands below with Python 3.14.
+3. **Local toolchain:** run the commands below with Python 3.15.
 
 ```sh
 python3 -m venv .venv
@@ -112,7 +112,7 @@ python3 -m venv .venv
 
 ### Updating documentation dependencies { #docs-dependencies }
 
-The build tool is pinned with hashes in `docs/requirements.txt`, which is generated from `docs/requirements.in`. To upgrade, change the version in `docs/requirements.in` and run the command at the top of that file, which only accepts releases at least 14 days old. Renovate doesn't update these files.
+The build tool is pinned with hashes in `docs/requirements.txt`, which is generated from `docs/requirements.in`. To upgrade, change the version in `docs/requirements.in` and run the command at the top of that file, which only accepts releases at least 14 days old. Renovate ignores both files (`ignorePaths` in `renovate.json`): it would bump the hashed pins one package at a time instead of resolving them together, and it can't re-run the lock command with its Python version and `--uploaded-prior-to` cutoff.
 
 The lock is resolved on the Python version that `.github/workflows/docs.yml` installs; change both together.
 
