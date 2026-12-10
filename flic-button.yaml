@@ -54,3 +54,4 @@ actions:
         sequence: !input hold_action
 
 mode: single
+max_exceeded: silent

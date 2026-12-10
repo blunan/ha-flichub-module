@@ -131,7 +131,9 @@ When you create an automation from it, fill in:
 - **Flic Button Name:** the button's `button_name`, such as `flic_80e4da779fc7`.
 - **Single Click Action**, **Double Click Action**, and **Hold Action:** what each gesture does. Leave any of them empty to ignore that gesture.
 
-The automation runs in `single` mode, ignoring new clicks while an action is executing.
+The automation runs in `single` mode: clicks that arrive while an action is still running are ignored, without a warning in the Home Assistant log.
+
+Home Assistant doesn't update an imported blueprint on its own. To get the latest version, go to **Settings** > **Automations & scenes** > **Blueprints**, open the blueprint's three-dots menu and select **Re-import blueprint**.
 
 ??? example "The blueprint (`flic-button.yaml`)"
 
