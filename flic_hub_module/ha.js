@@ -27,6 +27,7 @@ exports.sendButtonBatteryState = function(button) {
 			'attributes': {
 				'device_class': 'battery',
 				'unit_of_measurement': '%',
+				'state_class': 'measurement',
 				'icon': utils.getBatteryIcon(battery),
 				'friendly_name': utils.getButtonFriendlyName(button, "Battery")
 			}
