@@ -78,7 +78,7 @@ describe("on load", () => {
 });
 
 describe("periodic sync", () => {
-	test("every SYNC_TIME tick reports battery and connectivity of the current buttons, but not state", () => {
+	test("every SYNC_TIME tick reports state, battery and connectivity of the current buttons", () => {
 		// Dynamically updated button list proves sync re-evaluates buttons on each tick.
 		const buttonC = mkButton("aa:aa:aa:00:00:20");
 		buttonManager.__setButtons([buttonA, buttonC]);
@@ -88,7 +88,52 @@ describe("periodic sync", () => {
 		const perTick = [[buttonA], [buttonC]];
 		expect(ha.sendButtonBatteryState.mock.calls).toEqual([...perTick, ...perTick]);
 		expect(ha.sendButtonConnectivityState.mock.calls).toEqual([...perTick, ...perTick]);
-		expect(ha.sendButtonState).not.toHaveBeenCalled();
+		const stateTick = [[buttonA, "off"], [buttonC, "off"]];
+		expect(ha.sendButtonState.mock.calls).toEqual([...stateTick, ...stateTick]);
+	});
+
+	test("a button held across a tick is reported 'on', and 'off' once released", () => {
+		const buttonC = mkButton("aa:aa:aa:00:00:21");
+		buttonManager.__setButtons([buttonA, buttonC]);
+
+		down(buttonC);
+		jest.clearAllMocks();
+		jest.advanceTimersByTime(CFG.SYNC_TIME);
+		expect(ha.sendButtonState.mock.calls).toEqual([[buttonA, "off"], [buttonC, "on"]]);
+
+		up(buttonC);
+		jest.clearAllMocks();
+		jest.advanceTimersByTime(CFG.SYNC_TIME);
+		expect(ha.sendButtonState.mock.calls).toEqual([[buttonA, "off"], [buttonC, "off"]]);
+	});
+
+	test("a hold accepted after a reconnect mid-press makes the next tick report 'on' until its release", () => {
+		const buttonC = mkButton("aa:aa:aa:00:00:23");
+		buttonManager.__setButtons([buttonA, buttonC]);
+
+		down(buttonC);
+		fire("buttonConnected", buttonC);
+		clickEvent(buttonC, HOLD);
+		jest.clearAllMocks();
+		jest.advanceTimersByTime(CFG.SYNC_TIME);
+		expect(ha.sendButtonState.mock.calls).toEqual([[buttonA, "off"], [buttonC, "on"]]);
+
+		up(buttonC);
+		jest.clearAllMocks();
+		jest.advanceTimersByTime(CFG.SYNC_TIME);
+		expect(ha.sendButtonState.mock.calls).toEqual([[buttonA, "off"], [buttonC, "off"]]);
+	});
+
+	test("a (re)connect while pressed makes the next tick report 'off'", () => {
+		const buttonC = mkButton("aa:aa:aa:00:00:22");
+		buttonManager.__setButtons([buttonA, buttonC]);
+
+		down(buttonC);
+		fire("buttonConnected", buttonC);
+		jest.clearAllMocks();
+		jest.advanceTimersByTime(CFG.SYNC_TIME);
+
+		expect(ha.sendButtonState.mock.calls).toEqual([[buttonA, "off"], [buttonC, "off"]]);
 	});
 });
 
@@ -97,7 +142,7 @@ describe("button lifecycle events", () => {
 		const b = mkButton("aa:aa:aa:00:00:01");
 		buttonManager.__addButton(b);
 		// Seed every field so the reset is observable.
-		utils.setButtonPressedTimestamp(b);
+		utils.setButtonPressedTimestamp(b, Date.now());
 		utils.setButtonEventTimestamp(b, 999);
 		utils.setButtonEventEmitted(b, C.CLICK_HOLD);
 
@@ -211,6 +256,39 @@ describe("button lifecycle events", () => {
 
 		expect(utils.getButtonEventTimestamp(b)).toBe(clickTime);
 	});
+
+	// A release without a recorded press must not arm a click from an earlier press.
+	test("a buttonUp without a new buttonDown turns the state off but does not arm a click", () => {
+		const b = mkButton("aa:aa:aa:00:00:38");
+		buttonManager.__addButton(b);
+
+		single(b);
+		up(b); // orphan release: no buttonDown since the last one
+		expect(ha.sendButtonState).toHaveBeenLastCalledWith(b, "off");
+		advance(CFG.MIN_EVENTS_OFFSET);
+		clickEvent(b, SINGLE);
+
+		expect(sentClickTypes()).toEqual(["single"]);
+	});
+
+	test("a buttonUp without a new buttonDown does not restart the hold window", () => {
+		const b = mkButton("aa:aa:aa:00:00:39");
+		buttonManager.__addButton(b);
+
+		down(b);
+		advance(1_000);
+		clickEvent(b, HOLD);
+		advance(500);
+		up(b); // the hold's own release anchors the window
+		advance(CFG.MIN_EVENTS_OFFSET / 2);
+		up(b); // orphan release: must not move the anchor
+		advance(CFG.MIN_EVENTS_OFFSET / 2);
+		down(b); advance(PRESS_MS); up(b); // starts a full window after the anchor: a new click
+		advance(CLICK_REPORT_MS);
+		clickEvent(b, SINGLE);
+
+		expect(sentClickTypes()).toEqual(["hold", "single"]);
+	});
 });
 
 // The SDK's getButton returns null once the hub has removed the button, which can
@@ -228,7 +306,7 @@ describe("events for a button the hub no longer knows", () => {
 		const b = mkButton(bdaddr);
 		// Seed every field so any state change is observable, including a reset to initial.
 		jest.setSystemTime(LOAD_TIME - 5_000);
-		utils.setButtonPressedTimestamp(b);
+		utils.setButtonPressedTimestamp(b, Date.now());
 		utils.setButtonEventTimestamp(b, LOAD_TIME - 4_000);
 		utils.setButtonEventEmitted(b, C.CLICK_WAITING);
 		const seeded = utils.getButtonState(b);
@@ -377,6 +455,25 @@ describe("hold", () => {
 
 		expect(sentClickTypes()).toEqual([C.CLICK_HOLD]);
 		expect(utils.getButtonEventEmitted(b)).toBe(C.CLICK_NONE);
+	});
+
+	// The reset zeroes the press, but the hold proves the button is still down, so its release must still restart the hold window.
+	test("a hold accepted after a reconnect mid-press still absorbs a micro-movement press after its release", () => {
+		const b = mkButton("aa:aa:aa:00:00:3a");
+		buttonManager.__addButton(b);
+
+		down(b);
+		fire("buttonConnected", b);
+		advance(1_000);
+		clickEvent(b, HOLD);
+		advance(500);
+		up(b);
+		advance(100); // 600 ms after the hold: outside a window anchored at the hold itself
+		down(b); advance(PRESS_MS); up(b);
+		advance(CLICK_REPORT_MS);
+		clickEvent(b, SINGLE);
+
+		expect(sentClickTypes()).toEqual(["hold"]);
 	});
 
 	test("micro-movement presses during a hold are absorbed into it", () => {

@@ -34,7 +34,7 @@ config.js  -> constants.js
 `main.js` does its work as soon as the hub loads it:
 
 1. **Initial sync:** for every button from `getButtons()`, it resets the button's click state and sends the button state (`off`), battery, and connectivity.
-2. **Periodic sync:** `setInterval` sends the battery and connectivity of every button again every `SYNC_TIME` milliseconds.
+2. **Periodic sync:** `setInterval` sends the button state (`on` while `pressedTimestamp` is not `0`, otherwise `off`), battery, and connectivity of every button again every `SYNC_TIME` milliseconds.
 3. **Event handlers:** it registers a handler for each button event below.
 
 ## Button events { #button-events }
@@ -49,7 +49,7 @@ SDK events include only `bdaddr` and click flags; handlers look up the full butt
 | `buttonReady` | — | Connectivity |
 | `buttonDisconnected` | — | Connectivity |
 | `buttonDown` | `pressedTimestamp` = now | Button state `on` |
-| `buttonUp` | Armed, or the hold window restarts ([see below](#button-up)) | Button state `off` |
+| `buttonUp` | Armed, or the hold window restarts, then `pressedTimestamp` cleared ([see below](#button-up)) | Button state `off` |
 | `buttonSingleOrDoubleClickOrHold` | Updated when the click is accepted, or when rule 3 ignores a single or double ([see below](#click-decision)) | A `flic_click` event, if accepted |
 | `buttonDeleted` | Deleted | Deletes the three entities |
 
@@ -61,7 +61,7 @@ SDK events include only `bdaddr` and click flags; handlers look up the full butt
 
 | Field | Initial | Meaning |
 |---|---|---|
-| `pressedTimestamp` | `0` | When the last press started; `0` means no press since the state was reset |
+| `pressedTimestamp` | `0` | When the current press started; `0` when the button isn't pressed: after a reset or once released |
 | `eventTimestamp` | `0` | When the last click was accepted, or when the hold window last restarted |
 | `eventEmitted` | `'none'` | `'none'` after a reset, `'waiting'` once armed by a press and release, or the type of the last click that used up the press: an accepted click, or a single or double ignored by rule 3 |
 
@@ -70,14 +70,18 @@ Getters for an unknown button return `C.INITIAL_STATE` without creating an entry
 ### On `buttonUp` { #button-up }
 
 ```text
-if eventEmitted is 'hold' and pressedTimestamp - eventTimestamp < MIN_EVENTS_OFFSET:
-    # the release that ends a hold, or a quick re-press that belongs to it
-    if pressedTimestamp >= eventTimestamp: log a warning (a new press inside the hold window)
-    eventTimestamp = now                       # the hold window restarts at this release
-else if pressedTimestamp is not 0:
-    eventEmitted = 'waiting'                   # armed: the next single or double may pass
+if pressedTimestamp is not 0:                  # a press was recorded; otherwise the release is ignored here
+    if eventEmitted is 'hold' and pressedTimestamp - eventTimestamp < MIN_EVENTS_OFFSET:
+        # the release that ends a hold, or a quick re-press that belongs to it
+        if pressedTimestamp > eventTimestamp: log a warning (a new press inside the hold window)
+        eventTimestamp = now                   # the hold window restarts at this release
+    else:
+        eventEmitted = 'waiting'               # armed: the next single or double may pass
+    pressedTimestamp = 0                       # the button is no longer pressed
 send button state off                          # always, whatever the click state
 ```
+
+A release without a recorded press arms nothing and leaves the hold window alone. It happens after a reconnect during a press, which resets the state, unless a hold was accepted in the meantime. It keeps an unmatched release from arming a click from an earlier press.
 
 ### On a click event { #click-decision }
 
@@ -89,8 +93,12 @@ type = single, double, or hold
                                                          eventEmitted = type (the press is used up,
                                                          eventTimestamp is unchanged)
 4. otherwise                                          -> accept: eventTimestamp = now,
-                                                         eventEmitted = type, send flic_click
+                                                         eventEmitted = type, send flic_click;
+                                                         if type is hold and pressedTimestamp is 0,
+                                                         pressedTimestamp = now
 ```
+
+An accepted hold proves the button is down, so it records the press when none is recorded, which happens after a reconnect during the press. The release then takes the hold branch of [`buttonUp`](#button-up) and restarts the hold window, and a sync in between reports the button as `on`. The stamp equals `eventTimestamp`, which is why the `buttonUp` warning checks `>`: a hold's own release never counts as a new press.
 
 The comparisons are strict, so a click that arrives exactly `MIN_EVENTS_OFFSET` after the previous one is accepted. A single or double ignored by rule 3 leaves `eventTimestamp` alone, so the window stays anchored to the last accepted click, and records its type so rule 2 ignores any further single or double until a new press arms `'waiting'`. A hold ignored by rule 3 changes nothing. Traced through the rules:
 

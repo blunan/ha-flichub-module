@@ -18,7 +18,7 @@ Clicks don't have an entity: they fire a [`flic_click` event](examples.md#flic-c
 
 - **Entity IDs** always derive from the button's Bluetooth address without colons (`flic_<address>`) and never change, even if you rename the button.
 - **Display names** use the name assigned in the Flic app (e.g. *Gamer*, *Gamer Battery*, *Gamer Connectivity*). Unnamed buttons default to `flic_<address>`.
-- **Renaming** the button in the Flic app updates display names on the next entity state update.
+- **Renaming** the button in the Flic app updates all three display names within [`SYNC_TIME`](configuration.md#sync-time) (1 minute by default).
 - **Event identifier:** In `flic_click` events, `button_name` always uses the `flic_<address>` format, not the display name.
 
 ## Button state { #button-state }
@@ -65,11 +65,11 @@ Setting `WARNING_BATTERY_LEVEL` lower than 5 turns the warning icon off.
 
 | Entity | Sent when |
 |---|---|
-| Button state | The module starts, the button connects, and on every press and release |
+| Button state | The module starts, the button connects, on every press and release, and every [`SYNC_TIME`](configuration.md#sync-time) |
 | Battery | The module starts, the button connects, and every [`SYNC_TIME`](configuration.md#sync-time) |
 | Connectivity | The module starts, the button connects or disconnects, the connection is verified, and every `SYNC_TIME` |
 
-Entities do not persist across Home Assistant restarts. Battery and connectivity restore on the next regular update; button state restores on the next press or reconnection. See [When Home Assistant restarts](behavior.md#home-assistant-restarts).
+Entities do not persist across Home Assistant restarts. All three restore on the next regular update. See [When Home Assistant restarts](behavior.md#home-assistant-restarts).
 
 ## No unique ID { #no-unique-id }
 

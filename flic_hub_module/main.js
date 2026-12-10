@@ -25,6 +25,7 @@ function initButton(button) {
 function syncButtons() {
 	const buttons = buttonManager.getButtons();
 	for(let i = 0; i < buttons.length; i++) {
+		ha.sendButtonState(buttons[i], utils.isButtonPressed(buttons[i]) ? C.BUTTON_STATE_ON : C.BUTTON_STATE_OFF);
 		ha.sendButtonBatteryState(buttons[i]);
 		ha.sendButtonConnectivityState(buttons[i]);
 	}
@@ -79,7 +80,7 @@ buttonManager.on("buttonDown", function(obj) {
 		return;
 	}
 	logger.info("onButtonDown detected for " + utils.getButtonFriendlyName(button));
-	utils.setButtonPressedTimestamp(button);
+	utils.setButtonPressedTimestamp(button, Date.now());
 	ha.sendButtonState(button, C.BUTTON_STATE_ON);
 });
 
@@ -89,14 +90,17 @@ buttonManager.on("buttonUp", function(obj) {
 		return;
 	}
 	logger.info("onButtonUp detected for " + utils.getButtonFriendlyName(button));
-	const state = utils.getButtonState(button);
-	if(state.eventEmitted === C.CLICK_HOLD && state.pressedTimestamp - state.eventTimestamp < CFG.MIN_EVENTS_OFFSET) {
-		if(state.pressedTimestamp >= state.eventTimestamp) {
-			logger.warn("Press on " + utils.getButtonFriendlyName(button) + " started less than MIN_EVENTS_OFFSET(" + CFG.MIN_EVENTS_OFFSET + "ms) after the last '" + C.CLICK_HOLD + "' event, it is treated as part of the same hold and its click events will be ignored");
+	if(utils.isButtonPressed(button)) {
+		const state = utils.getButtonState(button);
+		if(state.eventEmitted === C.CLICK_HOLD && state.pressedTimestamp - state.eventTimestamp < CFG.MIN_EVENTS_OFFSET) {
+			if(state.pressedTimestamp > state.eventTimestamp) {
+				logger.warn("Press on " + utils.getButtonFriendlyName(button) + " started less than MIN_EVENTS_OFFSET(" + CFG.MIN_EVENTS_OFFSET + "ms) after the last '" + C.CLICK_HOLD + "' event, it is treated as part of the same hold and its click events will be ignored");
+			}
+			utils.setButtonEventTimestamp(button, Date.now());
+		} else {
+			utils.setButtonEventEmitted(button, C.CLICK_WAITING);
 		}
-		utils.setButtonEventTimestamp(button, Date.now());
-	} else if(state.pressedTimestamp !== C.INITIAL_STATE.pressedTimestamp) {
-		utils.setButtonEventEmitted(button, C.CLICK_WAITING);
+		utils.clearButtonPressedTimestamp(button);
 	}
 	ha.sendButtonState(button, C.BUTTON_STATE_OFF);
 });
@@ -122,6 +126,9 @@ buttonManager.on("buttonSingleOrDoubleClickOrHold", function(obj) {
 		}
 	} else {
 		logger.info("Click type '" + clickType + "' event for " + utils.getButtonFriendlyName(button) + " emitted at " + timestamp);
+		if(clickType === C.CLICK_HOLD && !utils.isButtonPressed(button)) {
+			utils.setButtonPressedTimestamp(button, timestamp);
+		}
 		utils.setButtonEventTimestamp(button, timestamp);
 		utils.setButtonEventEmitted(button, clickType);
 		ha.sendButtonEvent(button, clickType);
