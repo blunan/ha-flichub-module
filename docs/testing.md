@@ -16,7 +16,7 @@ To test this module on development workstations and in CI:
 
 ### In the dev container (recommended)
 
-Open the repository in the dev container (VS Code: **Reopen in Container**). The container environment provides Node.js 26, tmux, and installs all dependencies automatically.
+Open the repository in the dev container (VS Code: **Reopen in Container**). The container environment provides Node.js 26 and installs all dependencies automatically.
 
 From the repository root:
 
