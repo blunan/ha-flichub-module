@@ -16,7 +16,7 @@ The module logs to the Flic Hub IDE **Console** tab using the format `<timestamp
 
 How much it writes depends on [`LOG_LEVEL`](configuration.md#log-level):
 
-- `C.LOG_LEVEL_WARNING`, the default, shows failed requests, ignored clicks, and disconnections. Use it while setting up.
+- `C.LOG_LEVEL_WARNING`, the default, shows failed requests, ignored clicks, disconnections, and events for removed buttons. Use it while setting up.
 - `C.LOG_LEVEL_INFO` adds every press, release, and click sent; `C.LOG_LEVEL_DEBUG` adds every request and response. Use them to follow what happens.
 - `C.LOG_LEVEL_ERROR` shows only failed requests. Use it once everything works.
 
