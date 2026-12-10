@@ -47,10 +47,10 @@ Then edit `config.js` to connect the Flic Hub to your Home Assistant instance.
 | `SYNC_TIME`              | `60000` | Interval in milliseconds to re-sync battery and connectivity states to Home Assistant. |
 | `WARNING_BATTERY_LEVEL`  | `10`    | Battery percentage (5–100%) at or below which the sensor displays a warning icon (`mdi:battery-alert`). Set `< 5` to disable. |
 | `LOG_LEVEL`              | `C.LOG_LEVEL_WARNING` | Console verbosity in the Flic Hub IDE (`ERROR` for normal use, `WARNING` during setup, `INFO`/`DEBUG` for troubleshooting, `NONE` for silence). |
-| `SERVER_HOST`            | `''`    | Home Assistant URL without a trailing slash (e.g. `http://192.168.1.20:8123` or `https://...`). |
+| `SERVER_HOST`            | `''`    | Home Assistant URL without a trailing slash (e.g. `https://192.168.1.20:8123` or `http://...`). |
 | `SERVER_AUTH_TOKEN`      | `''`    | Long-Lived Access Token created from your Home Assistant profile. |
 | `USE_CUSTOM_CERTIFICATE` | `false` | Enable to trust custom certificates in `CUSTOM_CERTIFICATES` (for self-signed or private CA setups). |
-| `VERIFY_CERTIFICATE`     | `false` | When using custom certificates, checks that `SERVER_HOST` matches the certificate's SAN hostname. |
+| `VERIFY_CERTIFICATE`     | `false` | When using custom certificates, checks that `SERVER_HOST` matches the certificate's SAN hostname. Required when `CUSTOM_CERTIFICATES` holds a CA certificate. |
 | `CUSTOM_CERTIFICATES`    | `''`    | One or more PEM certificates to trust when `USE_CUSTOM_CERTIFICATE` is `true`. |
 
 > [!IMPORTANT]
