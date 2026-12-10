@@ -183,7 +183,19 @@ describe("response handling", () => {
 	test.each([
 		["a transport error", "POST", "error", "connection refused", null],
 		["a 200", "POST", "debug", null, { statusCode: 200 }],
-		["a 399", "POST", "debug", null, { statusCode: 399 }],
+		["a 201", "POST", "debug", null, { statusCode: 201 }],
+		["a 199", "POST", "error", null, { statusCode: 199 }],
+		["a 299", "POST", "debug", null, { statusCode: 299 }],
+		["a 300", "POST", "error", null, { statusCode: 300 }],
+		["a 301", "POST", "error", null, { statusCode: 301 }],
+		["a 302", "POST", "error", null, { statusCode: 302 }],
+		["a 307", "POST", "error", null, { statusCode: 307 }],
+		["a 308", "POST", "error", null, { statusCode: 308 }],
+		["a 399", "POST", "error", null, { statusCode: 399 }],
+		["a 301", "DELETE", "error", null, { statusCode: 301 }],
+		["a 308", "DELETE", "error", null, { statusCode: 308 }],
+		["a 200", "DELETE", "debug", null, { statusCode: 200 }],
+		["a missing result", "POST", "debug", null, null],
 		["a 400", "POST", "error", null, { statusCode: 400 }],
 		["a 404", "POST", "error", null, { statusCode: 404 }],
 		["a 404", "DELETE", "debug", null, { statusCode: 404 }],
@@ -198,7 +210,7 @@ describe("response handling", () => {
 	});
 
 	test("the auth token is never logged, whatever the outcome", () => {
-		for (const [error, result] of [["connection refused", null], [null, { statusCode: 401 }], [null, { statusCode: 200 }]]) {
+		for (const [error, result] of [["connection refused", null], [null, { statusCode: 401 }], [null, { statusCode: 301 }], [null, { statusCode: 200 }]]) {
 			http.makeRequest.mockClear();
 			send("POST");
 			respond(error, result);

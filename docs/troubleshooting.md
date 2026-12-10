@@ -43,10 +43,11 @@ When a request fails, the module logs two lines: the request it tried to send (m
 
 **Without a status code** (`Request Error: ...`): the request failed before reaching Home Assistant. Check network connectivity, host address, port, and TLS certificates (see [connection failures](https.md#certificate-errors)).
 
-**With a status code** (`Request Error (<code>): ...`): Home Assistant or an intermediary proxy returned an HTTP error:
+**With a status code** (`Request Error (<code>): ...`): Home Assistant or an intermediary proxy answered with a status outside `200` to `299`, which the module treats as a failure:
 
 | Status | Likely cause |
 |---|---|
+| `301`, `302`, `307`, `308` | A proxy answered with a redirect, often from `http://` to `https://`, so the update or event isn't delivered. Point `SERVER_HOST` at the final address |
 | `401 Unauthorized` | The token is wrong, incomplete, or revoked, or its user isn't an administrator |
 | `404 Not Found` | The URL is wrong: check that `SERVER_HOST` has no path, and that the API integration is loaded |
 | `502`, `503`, `504` | A reverse proxy in front of Home Assistant can't reach it |

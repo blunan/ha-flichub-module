@@ -93,7 +93,7 @@ function notifyHomeAssistant(options) {
 		if(error != null) {
 			logger.error("Request: " + request);
 			logger.error("Request Error: " + JSON.stringify(error));
-		} else if(result != null && result.statusCode >= 400 && !(options.method === "DELETE" && result.statusCode === 404)) {
+		} else if(result != null && isFailedStatus(options.method, result.statusCode)) {
 			logger.error("Request: " + request);
 			logger.error("Request Error (" + result.statusCode + "): " + JSON.stringify(result));
 		} else {
@@ -101,4 +101,11 @@ function notifyHomeAssistant(options) {
 			logger.debug("Request Response: " + JSON.stringify(result));
 		}
 	});
+}
+
+function isFailedStatus(method, statusCode) {
+	if(method === "DELETE" && statusCode === 404) {
+		return false;
+	}
+	return statusCode < 200 || statusCode > 299;
 }
