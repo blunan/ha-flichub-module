@@ -28,7 +28,7 @@ The module runs on your Flic Hub. To install it, create a module in the hub's On
 
     If the IDE already created a `main.js` or `module.json` for you, replace their contents.
 
-4. Edit `config.js`. Set `SERVER_HOST` to your Home Assistant address (e.g. `http://192.168.1.20:8123`) and `SERVER_AUTH_TOKEN` to your token. See [Configuration](configuration.md) for optional settings like HTTPS certificates or logging verbosity.
+4. Edit `config.js`. Set `SERVER_HOST` to your Home Assistant address (e.g. `https://192.168.1.20:8123`) and `SERVER_AUTH_TOKEN` to your token. For `http://` on a trusted local network, see [Plain HTTP](https.md#plain-http). See [Configuration](configuration.md) for optional settings like HTTPS certificates or logging verbosity.
 5. Start the module with the play button next to its name. Select **Restart after crash** so the hub restarts the module if it ever crashes.
 
 The IDE then looks like this:

@@ -48,12 +48,19 @@ When a request fails, the module logs two lines: the request it tried to send (m
 | Status | Likely cause |
 |---|---|
 | `301`, `302`, `307`, `308` | A proxy answered with a redirect, often from `http://` to `https://`, so the update or event isn't delivered. Point `SERVER_HOST` at the final address |
-| `401 Unauthorized` | The token is wrong, incomplete, or revoked, or its user isn't an administrator |
+| `401 Unauthorized` | The token is wrong, incomplete, or revoked, or its user isn't an administrator. If it stays wrong, [Home Assistant can ban the hub's IP address](#ip-ban) |
+| `403 Forbidden` | Home Assistant banned the hub's IP address; see [Home Assistant banned the hub](#ip-ban) |
 | `404 Not Found` | The URL is wrong: check that `SERVER_HOST` has no path, and that the API integration is loaded |
 | `502`, `503`, `504` | A reverse proxy in front of Home Assistant can't reach it |
 | Any other | [Report it](#report-a-problem) with the console output |
 
 A `404` when [removing a button](behavior.md#removing-a-button) is expected and isn't logged as an error: the entity was already gone.
+
+### Home Assistant banned the hub { #ip-ban }
+
+If you turn off **Unlimited login attempts** in the HTTP integration's settings, Home Assistant bans an IP address after the number of failed logins set in **Login attempts before ban** (1 to 1000). Banning is off by default. Every request with a wrong token counts as a failed attempt, and Home Assistant logs a warning and raises a persistent notification for each one. A banned hub gets `403 Forbidden` for every request, even with a correct token.
+
+Fix the token first, then remove the ban as described in the [HTTP integration documentation](https://www.home-assistant.io/integrations/http/). Home Assistant 2026.8 and later configure that integration in the UI instead of `configuration.yaml`.
 
 ## A click doesn't trigger an automation { #ignored-clicks }
 
