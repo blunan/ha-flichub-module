@@ -121,7 +121,7 @@ The response callback picks the log level:
 | Outcome | Logged at |
 |---|---|
 | `makeRequest` reports an error: the request couldn't be completed | `error`: the request and the error |
-| HTTP status of 400 or more, except `404` for a `DELETE` | `error`: the request and the response |
+| HTTP status outside `200` to `299` (redirects included), except `404` for a `DELETE` | `error`: the request and the response |
 | Anything else | `debug`: the request and the response |
 
 Logged requests reconstruct only the method, URL, and body, ensuring bearer tokens in headers are never logged.
