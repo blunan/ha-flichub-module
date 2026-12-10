@@ -61,8 +61,16 @@ exports.getButtonEventTimestamp = function(button) {
 	return findButtonState(button).eventTimestamp;
 }
 
-exports.setButtonPressedTimestamp = function(button) {
-	getOrCreateButtonState(button).pressedTimestamp = Date.now();
+exports.setButtonPressedTimestamp = function(button, timestamp) {
+	getOrCreateButtonState(button).pressedTimestamp = timestamp;
+}
+
+exports.clearButtonPressedTimestamp = function(button) {
+	getOrCreateButtonState(button).pressedTimestamp = C.INITIAL_STATE.pressedTimestamp;
+}
+
+exports.isButtonPressed = function(button) {
+	return findButtonState(button).pressedTimestamp !== C.INITIAL_STATE.pressedTimestamp;
 }
 
 exports.getButtonState = function(button) {

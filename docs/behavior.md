@@ -42,7 +42,7 @@ Two guarantees remain in effect regardless of filtering decisions:
 
 ## Regular updates { #regular-updates }
 
-Every [`SYNC_TIME`](configuration.md#sync-time) milliseconds (default: 1 minute), the module re-publishes battery and connectivity for all buttons (two requests per button), keeping Home Assistant synchronized without button interaction.
+Every [`SYNC_TIME`](configuration.md#sync-time) milliseconds (default: 1 minute), the module re-publishes the press state, battery, and connectivity of all buttons (three requests per button), keeping Home Assistant synchronized without button interaction. The press state is `on` while the module has seen a press without its release, and `off` otherwise, so a lost release request corrects itself within one interval.
 
 ## When the module starts { #module-start }
 
@@ -63,11 +63,11 @@ The hub reports three connection events for each button, and the module reacts t
 | Ready | The connection is verified; presses can be delivered from now on | Sends connectivity, now `on` |
 | Disconnected | The signal is too weak, the hub lost sync with the button, or the button went to sleep | Sends connectivity as `off` |
 
-A press made while the button is disconnected reaches the hub if the button reconnects within 15 seconds; otherwise the hub drops it.
+A press made while the button is disconnected reaches the hub if the button reconnects within 15 seconds; otherwise the hub drops it. A press cut off by a disconnection shows `on` until the button reconnects.
 
 ## When Home Assistant restarts { #home-assistant-restarts }
 
-Home Assistant does not persist REST-managed entities across restarts. Battery and connectivity entities restore on the next [regular update](#regular-updates); the button on/off state restores on the next press or reconnection. Click events remain unaffected.
+Home Assistant does not persist REST-managed entities across restarts. All three entities restore on the next [regular update](#regular-updates). Click events remain unaffected.
 
 ## Removing a button { #removing-a-button }
 

@@ -99,7 +99,7 @@ Disconnections occur normally when buttons sleep, lose synchronization, or exper
 
 ## Entities are missing after Home Assistant restarts { #missing-after-restart }
 
-REST-managed entities do not persist across Home Assistant restarts. Battery and connectivity restore on the next [regular update](behavior.md#regular-updates); button state restores on the next press. Reduce [`SYNC_TIME`](configuration.md#sync-time) to restore them faster.
+REST-managed entities do not persist across Home Assistant restarts. The button, battery, and connectivity entities restore on the next [regular update](behavior.md#regular-updates). Reduce [`SYNC_TIME`](configuration.md#sync-time) to restore them faster.
 
 ## An entity can't be renamed or assigned to an area { #no-unique-id }
 

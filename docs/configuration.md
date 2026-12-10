@@ -15,7 +15,7 @@ Values are standard JavaScript: unquoted numbers, quoted strings, and boolean `t
 | Option | Type | Default | What it does |
 |---|---|---|---|
 | [`MIN_EVENTS_OFFSET`](#min-events-offset) | Integer (ms) | `600` | Minimum time between two click events |
-| [`SYNC_TIME`](#sync-time) | Integer (ms) | `60000` (1 minute) | How often battery and connectivity are sent again |
+| [`SYNC_TIME`](#sync-time) | Integer (ms) | `60000` (1 minute) | How often the button state, battery, and connectivity are sent again |
 | [`WARNING_BATTERY_LEVEL`](#warning-battery-level) | Integer (%) | `10` | Battery level at or below which the icon shows a warning |
 | [`LOG_LEVEL`](#log-level) | Constant | `C.LOG_LEVEL_WARNING` | How much the module writes to the IDE console |
 | [`SERVER_HOST`](#server-host) | String | Placeholder | The Home Assistant URL |
@@ -64,9 +64,9 @@ See [How the module behaves](behavior.md#one-event-per-press) for the full gestu
 
 ### `SYNC_TIME` { #sync-time }
 
-How often, in milliseconds, the module re-sends the battery and connectivity status of every button to Home Assistant (default: `60000`, written as `1 * 60 * 1000` for 1 minute).
+How often, in milliseconds, the module re-sends the button state, battery, and connectivity status of every button to Home Assistant (default: `60000`, written as `1 * 60 * 1000` for 1 minute).
 
-Each sync cycle sends two requests per button. A shorter interval restores battery and connectivity sensors sooner after Home Assistant restarts; a longer interval reduces background network requests. See [Regular updates](behavior.md#regular-updates).
+Each sync cycle sends three requests per button. A shorter interval restores the sensors sooner after Home Assistant restarts; a longer interval reduces background network requests. See [Regular updates](behavior.md#regular-updates).
 
 ### `WARNING_BATTERY_LEVEL` { #warning-battery-level }
 

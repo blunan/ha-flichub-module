@@ -44,7 +44,7 @@ Then edit `config.js` to connect the Flic Hub to your Home Assistant instance.
 | Param                    | Default | Description |
 | :----------------------- | :-----: | :---------- |
 | `MIN_EVENTS_OFFSET`      | `600`   | Minimum milliseconds between button events; faster duplicate clicks are ignored to suppress phantom clicks. |
-| `SYNC_TIME`              | `60000` | Interval in milliseconds to re-sync battery and connectivity states to Home Assistant. |
+| `SYNC_TIME`              | `60000` | Interval in milliseconds to re-sync the button, battery, and connectivity states to Home Assistant. |
 | `WARNING_BATTERY_LEVEL`  | `10`    | Battery percentage (5–100%) at or below which the sensor displays a warning icon (`mdi:battery-alert`). Set `< 5` to disable. |
 | `LOG_LEVEL`              | `C.LOG_LEVEL_WARNING` | Console verbosity in the Flic Hub IDE (`ERROR` for normal use, `WARNING` during setup, `INFO`/`DEBUG` for troubleshooting, `NONE` for silence). |
 | `SERVER_HOST`            | `''`    | Home Assistant URL without a trailing slash (e.g. `https://192.168.1.20:8123` or `http://...`). |

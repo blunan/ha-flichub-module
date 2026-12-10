@@ -94,7 +94,7 @@ The ESLint configuration intentionally flags Node-only globals in `flic_hub_modu
 - A connection initializes the button again; readiness and disconnection update connectivity.
 - Button down/up events maintain physical on/off state independently of whether a click event is accepted.
 - Button deletion clears the in-memory state and removes all three corresponding Home Assistant entities.
-- Battery and connectivity states are periodically re-published using `SYNC_TIME`.
+- Button, battery, and connectivity states are periodically re-published using `SYNC_TIME`.
 
 Per-button event state in `utils.js` is keyed by the button's Bluetooth address (`bdaddr`). Avoid sharing mutable state between buttons. Return copies where the existing API returns snapshots, and preserve the frozen initial-state template.
 

@@ -152,12 +152,27 @@ describe("per-button state", () => {
 		const t = 1_700_000_000_000;
 		jest.setSystemTime(t);
 		const b = button("00:00:00:00:00:02");
-		utils.setButtonPressedTimestamp(b);
+		utils.setButtonPressedTimestamp(b, Date.now());
 		utils.setButtonEventTimestamp(b, 42);
 		utils.setButtonEventEmitted(b, C.CLICK_WAITING);
 		expect(utils.getButtonEventTimestamp(b)).toBe(42);
 		expect(utils.getButtonEventEmitted(b)).toBe(C.CLICK_WAITING);
 		expect(utils.getButtonState(b)).toEqual({ eventTimestamp: 42, pressedTimestamp: t, eventEmitted: C.CLICK_WAITING });
+	});
+
+	test("isButtonPressed is true from the press stamp until it is cleared, and never creates an entry", () => {
+		jest.setSystemTime(1_700_000_000_000);
+		const b = button("00:00:00:00:00:08");
+		expect(utils.isButtonPressed(b)).toBe(false);
+		expect(utils.deleteButtonState(b)).toBe(false);
+
+		utils.setButtonPressedTimestamp(b, Date.now());
+		utils.setButtonEventTimestamp(b, 42);
+		expect(utils.isButtonPressed(b)).toBe(true);
+
+		utils.clearButtonPressedTimestamp(b);
+		expect(utils.isButtonPressed(b)).toBe(false);
+		expect(utils.getButtonState(b)).toEqual({ ...C.INITIAL_STATE, eventTimestamp: 42 });
 	});
 
 	test("state is isolated per button", () => {
@@ -181,7 +196,7 @@ describe("per-button state", () => {
 	test("initButtonState resets every field to INITIAL_STATE", () => {
 		jest.setSystemTime(1_700_000_000_000);
 		const b = button("00:00:00:00:00:06");
-		utils.setButtonPressedTimestamp(b);
+		utils.setButtonPressedTimestamp(b, Date.now());
 		utils.setButtonEventTimestamp(b, 123456);
 		utils.setButtonEventEmitted(b, C.CLICK_HOLD); // stale click type from before the (re)connect
 		utils.initButtonState(b);
@@ -191,7 +206,7 @@ describe("per-button state", () => {
 	test("deleteButtonState removes the entry and reports it", () => {
 		jest.setSystemTime(1_700_000_000_000);
 		const b = button("00:00:00:00:00:07");
-		utils.setButtonPressedTimestamp(b);
+		utils.setButtonPressedTimestamp(b, Date.now());
 		utils.setButtonEventTimestamp(b, 42);
 		utils.setButtonEventEmitted(b, C.CLICK_HOLD);
 		expect(utils.deleteButtonState(b)).toBe(true);
