@@ -126,7 +126,7 @@ The lock is resolved on the Python version that `.github/workflows/docs.yml` ins
 
 | Workflow | Trigger | Description |
 |---|---|---|
-| **test** (`test.yml`) | Pull requests, pushes to `main`, manual | Runs `npm run lint` and `npm run test:coverage` in a Node.js 26 container |
+| **test** (`test.yml`) | Pull requests, pushes to `main`, manual | Runs `npm run lint` and `npm run test:coverage` in a Node.js 26 container; a new push to a pull request cancels its older run |
 | **docs** (`docs.yml`) | Pull requests, pushes to `main` that change the docs, manual | Runs `mkdocs build --strict`; pushes to `main` also deploy the site to GitHub Pages |
 | **release** (`release.yml`) | Pushes to `main` | Runs release-please, which keeps the release pull request up to date and, once it's merged, tags the version and publishes the GitHub release |
 
