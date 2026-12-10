@@ -117,6 +117,9 @@ buttonManager.on("buttonSingleOrDoubleClickOrHold", function(obj) {
 	} else if(timestamp - lastEventTimestamp < CFG.MIN_EVENTS_OFFSET) {
 		const lastEventLabel = lastEventEmitted === C.CLICK_WAITING ? "the last event" : "'" + lastEventEmitted + "'";
 		logger.warn("Click type '" + clickType + "' event for " + utils.getButtonFriendlyName(button) + " ignored, emitted less than MIN_EVENTS_OFFSET(" + CFG.MIN_EVENTS_OFFSET + "ms) since " + lastEventLabel + " at " + lastEventTimestamp);
+		if(clickType !== C.CLICK_HOLD) {
+			utils.setButtonEventEmitted(button, clickType);
+		}
 	} else {
 		logger.info("Click type '" + clickType + "' event for " + utils.getButtonFriendlyName(button) + " emitted at " + timestamp);
 		utils.setButtonEventTimestamp(button, timestamp);

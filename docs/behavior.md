@@ -27,7 +27,7 @@ A phantom click is an extra `single` after one of these gestures, without a new 
 A click reaches Home Assistant only when it passes these rules:
 
 1. **Fresh press cycle required:** Single and double clicks require a complete down-and-up press cycle observed by the module. Clicks arriving before an initial physical press (after module start or reconnection) or extra clicks without a new press are ignored. Holds trigger while pressed and do not require a prior release.
-2. **Debounce window (`MIN_EVENTS_OFFSET`):** Any click arriving less than [`MIN_EVENTS_OFFSET`](configuration.md#min-events-offset) milliseconds (default: `600`) after the previous accepted event is ignored.
+2. **Debounce window (`MIN_EVENTS_OFFSET`):** Any click arriving less than [`MIN_EVENTS_OFFSET`](configuration.md#min-events-offset) milliseconds (default: `600`) after the previous accepted event is ignored. A single or double click ignored this way uses up its press: no further single or double is accepted until a new press and release, so a phantom click that follows can't pass once the window has elapsed. Holds don't use up the press.
 3. **Hold micro-movement absorption:** Tiny finger movements during a hold can cause some buttons (notably Flic 2) to report rapid down/up pairs. Any press starting within `MIN_EVENTS_OFFSET` of hold activity (the hold itself or its release) is treated as part of that hold, and its clicks are ignored.
 
 Two guarantees remain in effect regardless of filtering decisions:

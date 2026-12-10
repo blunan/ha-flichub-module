@@ -286,12 +286,33 @@ describe("buttonSingleOrDoubleClickOrHold", () => {
 		jest.setSystemTime(t0 + CFG.MIN_EVENTS_OFFSET - 1);
 		clickEvent(b, SINGLE);
 		expect(ha.sendButtonEvent).not.toHaveBeenCalled();
-		expect(utils.getButtonEventEmitted(b)).toBe(C.CLICK_WAITING);
 
-		// Exactly MIN_EVENTS_OFFSET later: the gate is `<`, so this passes.
-		jest.setSystemTime(t0 + CFG.MIN_EVENTS_OFFSET);
+		// A rejected click uses up its press, so the retry needs a new press cycle.
+		// It ends exactly MIN_EVENTS_OFFSET after t0: the gate is `<`, so this passes.
+		down(b); advance(1); up(b);
+		expect(Date.now()).toBe(t0 + CFG.MIN_EVENTS_OFFSET);
 		clickEvent(b, SINGLE);
-		expect(sentClickTypes()).toEqual([C.CLICK_SINGLE]);
+		expect(sentClickTypes()).toEqual(["single"]);
+	});
+
+	// A click rejected by the time gate uses up its press cycle, so a spurious
+	// trailing click without a new press cannot be accepted once the window passes.
+	test("a click rejected inside MIN_EVENTS_OFFSET uses up its press; a later click without a new press is ignored", () => {
+		const b = mkButton("aa:aa:aa:00:00:37");
+		buttonManager.__addButton(b);
+
+		single(b);
+		advance(50);
+		down(b); advance(PRESS_MS); up(b);
+		advance(50);
+		clickEvent(b, DOUBLE); // inside the window: rejected
+		advance(CFG.MIN_EVENTS_OFFSET);
+		clickEvent(b, SINGLE); // spurious, no new press
+		expect(sentClickTypes()).toEqual(["single"]);
+
+		advance(CFG.MIN_EVENTS_OFFSET);
+		single(b); // a fresh press cycle is accepted again
+		expect(sentClickTypes()).toEqual(["single", "single"]);
 	});
 
 	// Reconnection resets eventTimestamp, allowing immediate presses within the previous window.

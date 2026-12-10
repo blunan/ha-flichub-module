@@ -50,7 +50,7 @@ SDK events include only `bdaddr` and click flags; handlers look up the full butt
 | `buttonDisconnected` | — | Connectivity |
 | `buttonDown` | `pressedTimestamp` = now | Button state `on` |
 | `buttonUp` | Armed, or the hold window restarts ([see below](#button-up)) | Button state `off` |
-| `buttonSingleOrDoubleClickOrHold` | Updated when the click is accepted ([see below](#click-decision)) | A `flic_click` event, if accepted |
+| `buttonSingleOrDoubleClickOrHold` | Updated when the click is accepted, or when rule 3 ignores a single or double ([see below](#click-decision)) | A `flic_click` event, if accepted |
 | `buttonDeleted` | Deleted | Deletes the three entities |
 
 ## Click filtering { #click-filtering }
@@ -63,7 +63,7 @@ SDK events include only `bdaddr` and click flags; handlers look up the full butt
 |---|---|---|
 | `pressedTimestamp` | `0` | When the last press started; `0` means no press since the state was reset |
 | `eventTimestamp` | `0` | When the last click was accepted, or when the hold window last restarted |
-| `eventEmitted` | `'none'` | `'none'` after a reset, `'waiting'` once armed by a press and release, or the type of the last accepted click |
+| `eventEmitted` | `'none'` | `'none'` after a reset, `'waiting'` once armed by a press and release, or the type of the last click that used up the press: an accepted click, or a single or double ignored by rule 3 |
 
 Getters for an unknown button return `C.INITIAL_STATE` without creating an entry; setters create it. `getButtonState` returns a copy.
 
@@ -85,18 +85,21 @@ send button state off                          # always, whatever the click stat
 type = single, double, or hold
 1. eventEmitted is 'none' and type is not hold        -> ignore: no press since the reset
 2. eventEmitted is not 'waiting' and type is not hold -> ignore: no new press since the last event
-3. now - eventTimestamp < MIN_EVENTS_OFFSET           -> ignore: too soon
+3. now - eventTimestamp < MIN_EVENTS_OFFSET           -> ignore: too soon; if type is not hold,
+                                                         eventEmitted = type (the press is used up,
+                                                         eventTimestamp is unchanged)
 4. otherwise                                          -> accept: eventTimestamp = now,
                                                          eventEmitted = type, send flic_click
 ```
 
-The comparisons are strict, so a click that arrives exactly `MIN_EVENTS_OFFSET` after the previous one is accepted. Traced through the rules:
+The comparisons are strict, so a click that arrives exactly `MIN_EVENTS_OFFSET` after the previous one is accepted. A single or double ignored by rule 3 leaves `eventTimestamp` alone, so the window stays anchored to the last accepted click, and records its type so rule 2 ignores any further single or double until a new press arms `'waiting'`. A hold ignored by rule 3 changes nothing. Traced through the rules:
 
 ```text
 single           down -> up (armed) -> single (accepted)
 double           down -> up (armed) -> down -> up -> double (accepted) -> single (rule 2: ignored)
 hold             down -> hold (accepted) -> up (hold window restarts) -> single (rule 2: ignored)
 re-press         ... hold -> up -> down within MIN_EVENTS_OFFSET -> up (stays in the hold, not armed)
+too soon         ... single (accepted) -> down -> up -> down -> up -> double (rule 3: ignored, press used up) -> single (rule 2: ignored)
 after reconnect  connected (reset) -> single (rule 1: ignored)
 ```
 
