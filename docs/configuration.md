@@ -84,7 +84,7 @@ Controls logging verbosity in the **Console** tab of the Flic Hub IDE. Each leve
 |---|---|
 | `C.LOG_LEVEL_NONE` | Nothing |
 | `C.LOG_LEVEL_ERROR` | Failed requests to Home Assistant with reasons |
-| `C.LOG_LEVEL_WARNING` | Ignored clicks with reasons, and button disconnections |
+| `C.LOG_LEVEL_WARNING` | Ignored clicks with reasons, button disconnections, and events for removed buttons |
 | `C.LOG_LEVEL_INFO` | Every button down/up, verified connection, and click event sent |
 | `C.LOG_LEVEL_DEBUG` | Full JSON request payloads and HTTP responses |
 

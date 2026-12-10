@@ -30,13 +30,25 @@ function syncButtons() {
 	}
 }
 
+function getKnownButton(eventName, obj) {
+	const button = buttonManager.getButton(obj.bdaddr);
+	if(button == null) {
+		logger.warn(eventName + " event ignored, the hub no longer knows the button " + obj.bdaddr);
+	}
+	return button;
+}
+
 function deleteButton(button) {
 	utils.deleteButtonState(button);
 	ha.sendRemovedState(button);
 }
 
 buttonManager.on("buttonConnected", function(obj) {
-	initButton(buttonManager.getButton(obj.bdaddr));
+	const button = getKnownButton("buttonConnected", obj);
+	if(button == null) {
+		return;
+	}
+	initButton(button);
 });
 
 buttonManager.on("buttonDeleted", function(obj) {
@@ -44,26 +56,38 @@ buttonManager.on("buttonDeleted", function(obj) {
 });
 
 buttonManager.on("buttonReady", function(obj) {
-	const button = buttonManager.getButton(obj.bdaddr);
+	const button = getKnownButton("buttonReady", obj);
+	if(button == null) {
+		return;
+	}
 	logger.info("onButtonReady detected for " + utils.getButtonFriendlyName(button));
 	ha.sendButtonConnectivityState(button);
 });
 
 buttonManager.on("buttonDisconnected", function(obj) {
-	const button = buttonManager.getButton(obj.bdaddr);
+	const button = getKnownButton("buttonDisconnected", obj);
+	if(button == null) {
+		return;
+	}
 	logger.warn("onButtonDisconnected detected for " + utils.getButtonFriendlyName(button));
 	ha.sendButtonConnectivityState(button);
 });
 
 buttonManager.on("buttonDown", function(obj) {
-	const button = buttonManager.getButton(obj.bdaddr);
+	const button = getKnownButton("buttonDown", obj);
+	if(button == null) {
+		return;
+	}
 	logger.info("onButtonDown detected for " + utils.getButtonFriendlyName(button));
 	utils.setButtonPressedTimestamp(button);
 	ha.sendButtonState(button, C.BUTTON_STATE_ON);
 });
 
 buttonManager.on("buttonUp", function(obj) {
-	const button = buttonManager.getButton(obj.bdaddr);
+	const button = getKnownButton("buttonUp", obj);
+	if(button == null) {
+		return;
+	}
 	logger.info("onButtonUp detected for " + utils.getButtonFriendlyName(button));
 	const state = utils.getButtonState(button);
 	if(state.eventEmitted === C.CLICK_HOLD && state.pressedTimestamp - state.eventTimestamp < CFG.MIN_EVENTS_OFFSET) {
@@ -79,7 +103,10 @@ buttonManager.on("buttonUp", function(obj) {
 
 buttonManager.on("buttonSingleOrDoubleClickOrHold", function(obj) {
 	const timestamp = Date.now();
-	const button = buttonManager.getButton(obj.bdaddr);
+	const button = getKnownButton("buttonSingleOrDoubleClickOrHold", obj);
+	if(button == null) {
+		return;
+	}
 	const lastEventEmitted = utils.getButtonEventEmitted(button);
 	const lastEventTimestamp = utils.getButtonEventTimestamp(button);
 	const clickType = obj.isSingleClick ? C.CLICK_SINGLE : obj.isDoubleClick ? C.CLICK_DOUBLE : C.CLICK_HOLD;

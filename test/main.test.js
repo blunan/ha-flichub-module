@@ -213,6 +213,37 @@ describe("button lifecycle events", () => {
 	});
 });
 
+// The SDK's getButton returns null once the hub has removed the button, which can
+// happen before a queued event's handler runs. The button is never added to the mock.
+describe("events for a button the hub no longer knows", () => {
+	test.each([
+		["buttonConnected", "aa:aa:aa:00:00:30", {}],
+		["buttonReady", "aa:aa:aa:00:00:31", {}],
+		["buttonDisconnected", "aa:aa:aa:00:00:32", {}],
+		["buttonDown", "aa:aa:aa:00:00:33", {}],
+		["buttonUp", "aa:aa:aa:00:00:34", {}],
+		["buttonSingleOrDoubleClickOrHold", "aa:aa:aa:00:00:35", SINGLE],
+		["buttonSingleOrDoubleClickOrHold", "aa:aa:aa:00:00:36", HOLD],
+	])("%s is ignored without HA calls or state changes (%s)", (event, bdaddr, extra) => {
+		const b = mkButton(bdaddr);
+		// Seed every field so any state change is observable, including a reset to initial.
+		jest.setSystemTime(LOAD_TIME - 5_000);
+		utils.setButtonPressedTimestamp(b);
+		utils.setButtonEventTimestamp(b, LOAD_TIME - 4_000);
+		utils.setButtonEventEmitted(b, C.CLICK_WAITING);
+		const seeded = utils.getButtonState(b);
+		expect(seeded).not.toEqual(C.INITIAL_STATE);
+		jest.setSystemTime(LOAD_TIME);
+
+		expect(() => fire(event, b, extra)).not.toThrow();
+
+		for (const fn of Object.values(ha)) {
+			expect(fn).not.toHaveBeenCalled();
+		}
+		expect(utils.getButtonState(b)).toEqual(seeded);
+	});
+});
+
 describe("buttonSingleOrDoubleClickOrHold", () => {
 	test("a single click sends the event, updates the timestamp, and marks it emitted", () => {
 		const b = mkButton("aa:aa:aa:00:00:07");

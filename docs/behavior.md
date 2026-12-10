@@ -72,3 +72,5 @@ Home Assistant does not persist REST-managed entities across restarts. Battery a
 ## Removing a button { #removing-a-button }
 
 Removing a button from the Flic Hub deletes its three entities from Home Assistant. If an entity is already absent (e.g. after a Home Assistant restart), the module proceeds without error.
+
+Other events that reach the module after the hub has removed the button are ignored: the module sends nothing to Home Assistant and logs a warning with the button's address.

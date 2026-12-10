@@ -12,7 +12,7 @@ module.exports = {
 	},
 	getButton(bdaddr) {
 		const button = buttons.find((b) => b.bdaddr === bdaddr);
-		return button && { ...button };
+		return button ? { ...button } : null;
 	},
 	on(event, cb) {
 		handlers[event] = cb;
