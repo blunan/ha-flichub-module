@@ -71,7 +71,7 @@ First, find out whether the event reached Home Assistant: in **Developer tools**
 | The console says the click was ignored because | What happened | What to do |
 |---|---|---|
 | The button *has not been pressed since it was initialized* | The module started, or the button reconnected, and no press has been seen since | Press the button again |
-| There was *no new press* since the last event | A phantom click after a hold or a double click | Nothing: this is the filter working |
+| There was *no new press* since the last event | A phantom click after a hold or a double click, or after a click ignored for coming too soon | Nothing: this is the filter working |
 | It came *less than MIN_EVENTS_OFFSET* after the last event | Two clicks came too close together | Click more slowly, or lower [`MIN_EVENTS_OFFSET`](configuration.md#min-events-offset) |
 | The press was *treated as part of the same hold* | A press started right after a hold | Release fully and pause before clicking, or lower `MIN_EVENTS_OFFSET` |
 
