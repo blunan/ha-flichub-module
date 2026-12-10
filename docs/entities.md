@@ -31,12 +31,13 @@ Clicks don't have an entity: they fire a [`flic_click` event](examples.md#flic-c
 
 ## Battery { #battery }
 
-`sensor.flic_<address>_battery` holds the battery level in percent, as the button reports it, or `unknown` until the hub knows it.
+`sensor.flic_<address>_battery` holds the battery level in percent, as the button reports it, or `unknown` until the hub knows it. The `measurement` state class makes Home Assistant keep long-term statistics for numeric levels, so battery history outlasts the recorder's purge period; it skips `unknown`.
 
 | Attribute | Value |
 |---|---|
 | `device_class` | `battery` |
 | `unit_of_measurement` | `%` |
+| `state_class` | `measurement` |
 | `icon` | Follows the level, as in the table below |
 | `friendly_name` | The display name followed by *Battery* |
 

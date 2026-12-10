@@ -109,7 +109,7 @@ All requests route through `notifyHomeAssistant()` in `ha.js`, which attaches be
 | Function | Request | Body |
 |---|---|---|
 | `sendButtonState` | `POST /api/states/binary_sensor.flic_<address>` | `state`: `on` or `off`; `attributes`: `friendly_name` |
-| `sendButtonBatteryState` | `POST /api/states/sensor.flic_<address>_battery` | `state`: the level, or `unknown`; `attributes`: `device_class: battery`, `unit_of_measurement: %`, `icon`, `friendly_name` |
+| `sendButtonBatteryState` | `POST /api/states/sensor.flic_<address>_battery` | `state`: the level, or `unknown`; `attributes`: `device_class: battery`, `unit_of_measurement: %`, `state_class: measurement`, `icon`, `friendly_name` |
 | `sendButtonConnectivityState` | `POST /api/states/binary_sensor.flic_<address>_connectivity` | `state`: `on` or `off`, from the button's `ready` flag; `attributes`: `device_class: connectivity`, `icon`, `friendly_name` |
 | `sendButtonEvent` | `POST /api/events/flic_click` | `button_name`, `button_address`, `click_type` |
 | `sendRemovedState` | `DELETE` each of the three state paths | — |

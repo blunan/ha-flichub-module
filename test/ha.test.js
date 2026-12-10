@@ -41,6 +41,7 @@ describe("sendButtonState", () => {
 		const content = JSON.parse(req.content);
 		expect(content.state).toBe("on");
 		expect(content.attributes.friendly_name).toBe("Kitchen");
+		expect(content.attributes).not.toHaveProperty("state_class");
 	});
 });
 
@@ -55,6 +56,7 @@ describe("sendButtonBatteryState", () => {
 		expect(content.state).toBe("unknown");
 		expect(content.attributes.device_class).toBe("battery");
 		expect(content.attributes.unit_of_measurement).toBe("%");
+		expect(content.attributes.state_class).toBe("measurement");
 		expect(content.attributes.icon).toBe("mdi:battery-unknown");
 		expect(content.attributes.friendly_name).toBe(NAME + " Battery");
 	});
@@ -65,6 +67,7 @@ describe("sendButtonBatteryState", () => {
 
 		const content = JSON.parse(lastRequest().content);
 		expect(content.state).toBe(50);
+		expect(content.attributes.state_class).toBe("measurement");
 		expect(content.attributes.icon).toBe("mdi:battery-50");
 	});
 
@@ -88,6 +91,7 @@ describe("sendButtonConnectivityState", () => {
 		expect(content.attributes.device_class).toBe("connectivity");
 		expect(content.attributes.icon).toBe("mdi:bluetooth");
 		expect(content.attributes.friendly_name).toBe(NAME + " Connectivity");
+		expect(content.attributes).not.toHaveProperty("state_class");
 	});
 
 	test("ready false reports off + bluetooth-off icon", () => {
