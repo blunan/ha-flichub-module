@@ -19,6 +19,7 @@ exports.sendButtonState = function(button, state) {
 
 exports.sendButtonBatteryState = function(button) {
 	const battery = button.batteryStatus == null ? C.BATTERY_STATE_UNKNOWN : button.batteryStatus;
+	const batteryTime = button.batteryTimestamp == null ? NaN : new Date(button.batteryTimestamp).getTime();
 	notifyHomeAssistant({
 		'method': "POST",
 		'url': CFG.SERVER_HOST + "/api/states/sensor." + utils.getButtonName(button) + "_battery",
@@ -29,7 +30,8 @@ exports.sendButtonBatteryState = function(button) {
 				'unit_of_measurement': '%',
 				'state_class': 'measurement',
 				'icon': utils.getBatteryIcon(battery),
-				'friendly_name': utils.getButtonFriendlyName(button, "Battery")
+				'friendly_name': utils.getButtonFriendlyName(button, "Battery"),
+				'battery_timestamp': isNaN(batteryTime) ? null : new Date(batteryTime).toISOString()
 			}
 		})
 	});
