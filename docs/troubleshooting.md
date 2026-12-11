@@ -54,6 +54,8 @@ When a request fails, the module logs two lines: the request it tried to send (m
 | `502`, `503`, `504` | A reverse proxy in front of Home Assistant can't reach it |
 | Any other | [Report it](#report-a-problem) with the console output |
 
+A response without a valid status code also counts as a failure. It logs as `Request Error (undefined): ...` (or `(NaN)`); [report it](#report-a-problem) with the console output.
+
 A `404` when [removing a button](behavior.md#removing-a-button) is expected and isn't logged as an error: the entity was already gone.
 
 ### Home Assistant banned the hub { #ip-ban }
