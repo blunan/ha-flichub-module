@@ -108,5 +108,5 @@ function isFailedStatus(method, statusCode) {
 	if(method === "DELETE" && statusCode === 404) {
 		return false;
 	}
-	return statusCode < 200 || statusCode > 299;
+	return !(statusCode >= 200 && statusCode <= 299);
 }
