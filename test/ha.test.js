@@ -106,7 +106,7 @@ describe("sendButtonConnectivityState", () => {
 describe("sendButtonEvent", () => {
 	// Matches full payload against HA's flic integration schema to preserve compatibility.
 	test("POSTs to /api/events/flic_click with exactly the flic integration's event data", () => {
-		ha.sendButtonEvent({ bdaddr: ADDR, name: "Kitchen" }, "double");
+		ha.sendButtonEvent({ bdaddr: ADDR, name: "Kitchen" }, "double", 4);
 
 		const req = lastRequest();
 		expect(req.method).toBe("POST");
@@ -115,7 +115,32 @@ describe("sendButtonEvent", () => {
 			button_name: NAME,
 			button_address: ADDR,
 			click_type: "double",
+			queued_time: 4,
 		});
+	});
+
+	// The hub reports age 0 unless the event was queued; a value that isn't a number must not reach Home Assistant.
+	test.each([
+		["omitted", undefined],
+		["null", null],
+		["a string", "4"],
+		["NaN", NaN],
+		["Infinity", Infinity],
+	])("sends queued_time 0 when the queued time is %s", (_, queuedTime) => {
+		ha.sendButtonEvent({ bdaddr: ADDR, name: "Kitchen" }, "single", queuedTime);
+
+		expect(JSON.parse(lastRequest().content)).toEqual({
+			button_name: NAME,
+			button_address: ADDR,
+			click_type: "single",
+			queued_time: 0,
+		});
+	});
+
+	test("sends a queued time of 0 as 0", () => {
+		ha.sendButtonEvent({ bdaddr: ADDR, name: "Kitchen" }, "hold", 0);
+
+		expect(JSON.parse(lastRequest().content).queued_time).toBe(0);
 	});
 });
 

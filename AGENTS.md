@@ -116,7 +116,7 @@ When changing event handling, reason through event ordering and timestamps, incl
 `ha.js` publishes state through Home Assistant's REST API and emits `flic_click` events. Treat these details as compatibility-sensitive:
 
 - Event type: `flic_click`.
-- Event data: `button_name`, `button_address`, and `click_type`.
+- Event data: `button_name`, `button_address`, `click_type`, and `queued_time` (seconds, from the SDK event's `age`; `0` when it isn't a number).
 - `click_type` values: `single`, `double`, and `hold`.
 - Button state entity: `binary_sensor.flic_<address-without-colons>`.
 - Battery entity: `sensor.flic_<address-without-colons>_battery`.
@@ -278,9 +278,9 @@ Follow these rules on every edit under `docs/`, including files embedded with `-
 
 `main` takes squash merges only, so a PR's title becomes its commit on `main`, and release-please reads that title to pick the next version. A new version means what users install (the module or the blueprint) changed:
 
-- `feat:`: new or changed behavior. Minor version.
+- `feat:`: new or changed behavior, including an added event key or entity attribute, which doesn't break automations. Minor version.
 - `fix:`, `perf:`, `revert:`: a bug fix, a performance improvement, or a reverted change. Patch version.
-- `feat!:` / `fix!:`, or a `BREAKING CHANGE:` footer: a change that breaks existing setups, including any intentional change to the Home Assistant contract. Major version.
+- `feat!:` / `fix!:`, or a `BREAKING CHANGE:` footer: a change that breaks existing setups, such as removing or renaming an entity, event key or attribute, or changing an existing contract value. Major version.
 - `docs:`, `ci:`, `chore:`, `refactor:`, `test:`, `build:`, `style:`: no version. Use these when what users install stays the same.
 
 Renovate titles its updates `chore(deps):`, because the module has no dependencies, so they release nothing.

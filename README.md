@@ -13,7 +13,7 @@ This module uses the [Flic Hub SDK](https://flic.io/flic-hub-sdk) to send your F
 > 📖 **Full documentation at [ha-flichub-module.blunan.com](https://ha-flichub-module.blunan.com/):** HTTPS certificates, how clicks are filtered, every entity in detail, more automation examples, and troubleshooting.
 
 > [!NOTE]
-> Automations using [pschmitt's flicd add-on](https://github.com/pschmitt/home-assistant-addons) continue to work after pairing buttons to the Flic Hub: this module emits the same event [type and data](https://www.home-assistant.io/integrations/flic) (`button_name`, `button_address`, and `click_type`; only `queued_time` is omitted).
+> Automations using [pschmitt's flicd add-on](https://github.com/pschmitt/home-assistant-addons) continue to work after pairing buttons to the Flic Hub: this module emits the same event [type and data](https://www.home-assistant.io/integrations/flic) (`button_name`, `button_address`, `click_type`, and `queued_time`).
 
 ## ✨ Features
 
@@ -77,7 +77,7 @@ automation:
           entity_id: group.lights_living_room
 ```
 
-Supported `click_type` values are `single`, `double`, and `hold`. Each event also includes `button_address`, the button's Bluetooth address (e.g. `80:e4:da:77:9f:c7`).
+Supported `click_type` values are `single`, `double`, and `hold`. Each event also includes `button_address`, the button's Bluetooth address (e.g. `80:e4:da:77:9f:c7`), and `queued_time`, the seconds the button queued the click before the hub received it (`0` unless it was queued).
 
 Each physical press fires at most one event; duplicate clicks after holds or double clicks are filtered out. After starting the module or reconnecting a button, press it once to initialize click processing — see [How the module behaves](https://ha-flichub-module.blunan.com/behavior/).
 
