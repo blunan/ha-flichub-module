@@ -61,9 +61,9 @@ The hub reports three connection events for each button, and the module reacts t
 |---|---|---|
 | Connected | The button made a physical connection, not yet verified | Clears the click tracking and sends the button state (`off`), battery, and connectivity |
 | Ready | The connection is verified; presses can be delivered from now on | Sends connectivity, now `on` |
-| Disconnected | The signal is too weak, the hub lost sync with the button, or the button went to sleep | Sends connectivity as `off` |
+| Disconnected | The signal is too weak, the hub lost sync with the button, or the button went to sleep | Sends connectivity as `off`; if the button was pressed, also sends the button state as `off` and stops tracking the press |
 
-A press made while the button is disconnected reaches the hub if the button reconnects within 15 seconds; otherwise the hub drops it. A press cut off by a disconnection shows `on` until the button reconnects.
+A press made while the button is disconnected reaches the hub if the button reconnects within 15 seconds; otherwise the hub drops it. A press cut off by a disconnection ends at once: the button state turns `off` rather than staying `on` until the button reconnects, because the release can arrive late or be dropped. If the hub then delivers a queued hold from that press after the reconnect, the module turns the state `on` again until the hold's release.
 
 ## When Home Assistant restarts { #home-assistant-restarts }
 

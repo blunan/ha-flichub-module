@@ -47,7 +47,7 @@ SDK events include only `bdaddr` and click flags; handlers look up the full butt
 |---|---|---|
 | `buttonConnected` | Reset | Button state `off`, battery, connectivity |
 | `buttonReady` | — | Connectivity |
-| `buttonDisconnected` | — | Connectivity |
+| `buttonDisconnected` | `pressedTimestamp` cleared if the button was pressed; the rest is unchanged | Connectivity, and button state `off` if the button was pressed |
 | `buttonDown` | `pressedTimestamp` = now | Button state `on` |
 | `buttonUp` | Armed, or the hold window restarts, then `pressedTimestamp` cleared ([see below](#button-up)) | Button state `off` |
 | `buttonSingleOrDoubleClickOrHold` | Updated when the click is accepted, or when rule 3 ignores a single or double ([see below](#click-decision)) | A `flic_click` event, if accepted; for a hold with no recorded press, button state `on` first |
