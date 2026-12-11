@@ -40,6 +40,11 @@ Clicks don't have an entity: they fire a [`flic_click` event](examples.md#flic-c
 | `state_class` | `measurement` |
 | `icon` | Follows the level, as in the table below |
 | `friendly_name` | The display name followed by *Battery* |
+| `battery_timestamp` | When the button last updated its battery level, as a UTC ISO 8601 time such as `2023-11-14T22:13:20.000Z`, or `null` while it's unknown |
+
+The module re-sends the last known level every [`SYNC_TIME`](configuration.md#sync-time), so the entity's `last_updated` trails the reading by up to one `SYNC_TIME`. `battery_timestamp` is the exact time of the reading: use it to tell a fresh reading from a stale one. It is `null` when the time is unknown or isn't a valid date.
+
+Each new reading changes `battery_timestamp`, so the entity fires `state_changed` and the recorder stores a row even when the level is the same. A state trigger on the battery entity runs on every new reading. To react only to level changes, add `to: ~` to the trigger: Home Assistant then ignores attribute-only changes. It applies the same way when `from`, `to`, `not_from` or `not_to` is set to `null`.
 
 | Battery level | Icon |
 |---|---|

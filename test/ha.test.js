@@ -42,6 +42,7 @@ describe("sendButtonState", () => {
 		expect(content.state).toBe("on");
 		expect(content.attributes.friendly_name).toBe("Kitchen");
 		expect(content.attributes).not.toHaveProperty("state_class");
+		expect(content.attributes).not.toHaveProperty("battery_timestamp");
 	});
 });
 
@@ -71,6 +72,47 @@ describe("sendButtonBatteryState", () => {
 		expect(content.attributes.icon).toBe("mdi:battery-50");
 	});
 
+	// batteryTimestamp is the SDK's milliseconds since the Unix epoch, or null if unknown.
+	test("reports the reading time as a UTC ISO 8601 battery_timestamp", () => {
+		ha.sendButtonBatteryState({ bdaddr: ADDR, name: null, batteryStatus: 50, batteryTimestamp: 1700000000000 });
+
+		const content = JSON.parse(lastRequest().content);
+		expect(content.attributes.battery_timestamp).toBe("2023-11-14T22:13:20.000Z");
+	});
+
+	test("reports a null battery_timestamp when the reading time is unknown", () => {
+		ha.sendButtonBatteryState({ bdaddr: ADDR, name: null, batteryStatus: 50, batteryTimestamp: null });
+
+		const content = JSON.parse(lastRequest().content);
+		expect(content.attributes).toHaveProperty("battery_timestamp", null);
+	});
+
+	test("reports a null battery_timestamp when the button has no batteryTimestamp", () => {
+		ha.sendButtonBatteryState({ bdaddr: ADDR, name: null, batteryStatus: null });
+
+		const content = JSON.parse(lastRequest().content);
+		expect(content.attributes).toHaveProperty("battery_timestamp", null);
+	});
+
+	// A value that isn't a valid date must not throw: initButtons() runs at load, and a throw there would leave the module dead.
+	test.each([
+		["NaN", NaN],
+		["a number beyond the Date range", 8.64e15 + 1],
+		["a string that isn't a date", "not a date"],
+	])("reports a null battery_timestamp, without throwing, when batteryTimestamp is %s", (_, batteryTimestamp) => {
+		expect(() => ha.sendButtonBatteryState({ bdaddr: ADDR, name: null, batteryStatus: 50, batteryTimestamp })).not.toThrow();
+
+		expect(http.makeRequest).toHaveBeenCalledTimes(1);
+		expect(JSON.parse(lastRequest().content).attributes).toHaveProperty("battery_timestamp", null);
+	});
+
+	test("reports the epoch for a batteryTimestamp of 0 rather than null", () => {
+		ha.sendButtonBatteryState({ bdaddr: ADDR, name: null, batteryStatus: 50, batteryTimestamp: 0 });
+
+		const content = JSON.parse(lastRequest().content);
+		expect(content.attributes.battery_timestamp).toBe("1970-01-01T00:00:00.000Z");
+	});
+
 	test("reports 0% battery as numeric 0 rather than unknown", () => {
 		ha.sendButtonBatteryState({ bdaddr: ADDR, name: null, batteryStatus: 0 });
 
@@ -92,6 +134,7 @@ describe("sendButtonConnectivityState", () => {
 		expect(content.attributes.icon).toBe("mdi:bluetooth");
 		expect(content.attributes.friendly_name).toBe(NAME + " Connectivity");
 		expect(content.attributes).not.toHaveProperty("state_class");
+		expect(content.attributes).not.toHaveProperty("battery_timestamp");
 	});
 
 	test("ready false reports off + bluetooth-off icon", () => {
