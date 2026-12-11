@@ -91,10 +91,11 @@ The ESLint configuration intentionally flags Node-only globals in `flic_hub_modu
 `main.js` registers handlers with the Flic Hub `buttons` module and initializes buttons already known to the hub. Preserve the existing lifecycle responsibilities:
 
 - Initialization creates the per-button event state and publishes the initial off, battery, and connectivity states to Home Assistant.
-- A connection initializes the button again; readiness and disconnection update connectivity.
+- A connection initializes the button again; readiness and disconnection update connectivity, and a disconnection also turns a pressed button off.
 - Button down/up events maintain physical on/off state independently of whether a click event is accepted.
 - Button deletion clears the in-memory state and removes all three corresponding Home Assistant entities.
 - Button, battery, and connectivity states are periodically re-published using `SYNC_TIME`.
+- Startup applies `MAX_QUEUED_TIME` to `buttons.maxAge` before initializing buttons, only when it is a number or `null`.
 
 Per-button event state in `utils.js` is keyed by the button's Bluetooth address (`bdaddr`). Avoid sharing mutable state between buttons. Return copies where the existing API returns snapshots, and preserve the frozen initial-state template.
 

@@ -15,6 +15,7 @@ Values are standard JavaScript: unquoted numbers, quoted strings, and boolean `t
 | Option | Type | Default | What it does |
 |---|---|---|---|
 | [`MIN_EVENTS_OFFSET`](#min-events-offset) | Integer (ms) | `600` | Minimum time between two click events |
+| [`MAX_QUEUED_TIME`](#max-queued-time) | Integer (s) or `null` | `15` | Maximum age of a press made while the button was disconnected |
 | [`SYNC_TIME`](#sync-time) | Integer (ms) | `60000` (1 minute) | How often the button state, battery, and connectivity are sent again |
 | [`WARNING_BATTERY_LEVEL`](#warning-battery-level) | Integer (%) | `10` | Battery level at or below which the icon shows a warning |
 | [`LOG_LEVEL`](#log-level) | Constant | `C.LOG_LEVEL_WARNING` | How much the module writes to the IDE console |
@@ -59,6 +60,18 @@ This setting debounces rapid duplicate or phantom clicks (such as spurious singl
 - Lower it gradually if deliberate quick clicks get dropped.
 
 See [How the module behaves](behavior.md#one-event-per-press) for the full gesture state machine.
+
+### `MAX_QUEUED_TIME` { #max-queued-time }
+
+Maximum age, in seconds, of a press made while the button was disconnected (default: `15`). The hub keeps such presses and delivers them once the button reconnects; it drops one older than this, and the module never sees it.
+
+- Lower it (e.g. to `3`) so a button pressed out of range doesn't trigger an action long afterward. Home Assistant's own Flic integration drops late presses after 3 seconds by default.
+- Raise it to deliver presses made further in the past.
+- Set it to `null` to deliver presses however late they are.
+
+When it starts, the module applies a number or `null` to the `buttons.maxAge` setting. It ignores any other value, such as a quoted `"15"` or `false`, and logs a warning; the hub then keeps its limit of 15 seconds. If your `config.js` predates this option and doesn't define it, the hub keeps its limit too, without a warning.
+
+See [Connections and disconnections](behavior.md#connections).
 
 ## Updates
 

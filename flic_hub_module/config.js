@@ -1,6 +1,7 @@
 const C = require("./constants");
 
 exports.MIN_EVENTS_OFFSET = 600;
+exports.MAX_QUEUED_TIME = 15;
 exports.SYNC_TIME = 1 * 60 * 1000;
 exports.WARNING_BATTERY_LEVEL = 10;
 exports.LOG_LEVEL = C.LOG_LEVEL_WARNING;

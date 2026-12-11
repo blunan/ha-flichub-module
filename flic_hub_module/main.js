@@ -5,6 +5,11 @@ const utils = require("./utils");
 const logger = require("./logger");
 const buttonManager = require("buttons");
 
+if(typeof CFG.MAX_QUEUED_TIME === "number" || CFG.MAX_QUEUED_TIME === null) {
+	buttonManager.maxAge = CFG.MAX_QUEUED_TIME;
+} else if(CFG.MAX_QUEUED_TIME !== undefined) {
+	logger.warn("MAX_QUEUED_TIME must be a number or null, the value is ignored and the hub keeps its limit");
+}
 initButtons();
 setInterval(syncButtons, CFG.SYNC_TIME);
 
@@ -71,6 +76,10 @@ buttonManager.on("buttonDisconnected", function(obj) {
 		return;
 	}
 	logger.warn("onButtonDisconnected detected for " + utils.getButtonFriendlyName(button));
+	if(utils.isButtonPressed(button)) {
+		utils.clearButtonPressedTimestamp(button);
+		ha.sendButtonState(button, C.BUTTON_STATE_OFF);
+	}
 	ha.sendButtonConnectivityState(button);
 });
 
