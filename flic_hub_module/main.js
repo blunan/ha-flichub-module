@@ -128,6 +128,7 @@ buttonManager.on("buttonSingleOrDoubleClickOrHold", function(obj) {
 		logger.info("Click type '" + clickType + "' event for " + utils.getButtonFriendlyName(button) + " emitted at " + timestamp);
 		if(clickType === C.CLICK_HOLD && !utils.isButtonPressed(button)) {
 			utils.setButtonPressedTimestamp(button, timestamp);
+			ha.sendButtonState(button, C.BUTTON_STATE_ON);
 		}
 		utils.setButtonEventTimestamp(button, timestamp);
 		utils.setButtonEventEmitted(button, clickType);

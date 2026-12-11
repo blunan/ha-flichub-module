@@ -50,7 +50,7 @@ SDK events include only `bdaddr` and click flags; handlers look up the full butt
 | `buttonDisconnected` | — | Connectivity |
 | `buttonDown` | `pressedTimestamp` = now | Button state `on` |
 | `buttonUp` | Armed, or the hold window restarts, then `pressedTimestamp` cleared ([see below](#button-up)) | Button state `off` |
-| `buttonSingleOrDoubleClickOrHold` | Updated when the click is accepted, or when rule 3 ignores a single or double ([see below](#click-decision)) | A `flic_click` event, if accepted |
+| `buttonSingleOrDoubleClickOrHold` | Updated when the click is accepted, or when rule 3 ignores a single or double ([see below](#click-decision)) | A `flic_click` event, if accepted; for a hold with no recorded press, button state `on` first |
 | `buttonDeleted` | Deleted | Deletes the three entities |
 
 ## Click filtering { #click-filtering }
@@ -93,12 +93,13 @@ type = single, double, or hold
                                                          eventEmitted = type (the press is used up,
                                                          eventTimestamp is unchanged)
 4. otherwise                                          -> accept: eventTimestamp = now,
-                                                         eventEmitted = type, send flic_click;
+                                                         eventEmitted = type;
                                                          if type is hold and pressedTimestamp is 0,
-                                                         pressedTimestamp = now
+                                                         pressedTimestamp = now, send button state on;
+                                                         send flic_click
 ```
 
-An accepted hold proves the button is down, so it records the press when none is recorded, which happens after a reconnect during the press. The release then takes the hold branch of [`buttonUp`](#button-up) and restarts the hold window, and a sync in between reports the button as `on`. The stamp equals `eventTimestamp`, which is why the `buttonUp` warning checks `>`: a hold's own release never counts as a new press.
+An accepted hold proves the button is down, so it records the press when none is recorded, which happens after a reconnect during the press, and sends the button state `on` before the `flic_click` event. The reconnect had sent `off` and no `buttonDown` follows, so without it Home Assistant would show `off` for the whole hold and an automation that repeats while the sensor is `on` would stop at once. The state goes first so an automation the event starts has the best chance to see `on`. The release then takes the hold branch of [`buttonUp`](#button-up) and restarts the hold window, and a sync in between reports the button as `on`. The stamp equals `eventTimestamp`, which is why the `buttonUp` warning checks `>`: a hold's own release never counts as a new press.
 
 The comparisons are strict, so a click that arrives exactly `MIN_EVENTS_OFFSET` after the previous one is accepted. A single or double ignored by rule 3 leaves `eventTimestamp` alone, so the window stays anchored to the last accepted click, and records its type so rule 2 ignores any further single or double until a new press arms `'waiting'`. A hold ignored by rule 3 changes nothing. Traced through the rules:
 
