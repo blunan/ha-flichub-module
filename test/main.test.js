@@ -107,6 +107,32 @@ describe("periodic sync", () => {
 		expect(ha.sendButtonState.mock.calls).toEqual([[buttonA, "off"], [buttonC, "off"]]);
 	});
 
+	test("a hold accepted after a reconnect mid-press turns the state on before it sends the event", () => {
+		const b = mkButton("aa:aa:aa:00:00:43");
+		buttonManager.__addButton(b);
+
+		down(b);
+		fire("buttonConnected", b);
+		jest.clearAllMocks();
+		clickEvent(b, HOLD);
+
+		expect(ha.sendButtonState.mock.calls).toEqual([[b, "on"]]);
+		expect(ha.sendButtonEvent.mock.calls).toEqual([[b, "hold"]]);
+		expect(ha.sendButtonState.mock.invocationCallOrder[0]).toBeLessThan(ha.sendButtonEvent.mock.invocationCallOrder[0]);
+	});
+
+	test("a hold whose press was recorded sends no extra 'on' at hold time", () => {
+		const b = mkButton("aa:aa:aa:00:00:44");
+		buttonManager.__addButton(b);
+
+		down(b);
+		jest.clearAllMocks();
+		clickEvent(b, HOLD);
+
+		expect(ha.sendButtonState).not.toHaveBeenCalled();
+		expect(ha.sendButtonEvent.mock.calls).toEqual([[b, "hold"]]);
+	});
+
 	test("a hold accepted after a reconnect mid-press makes the next tick report 'on' until its release", () => {
 		const buttonC = mkButton("aa:aa:aa:00:00:23");
 		buttonManager.__setButtons([buttonA, buttonC]);
