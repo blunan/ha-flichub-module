@@ -124,6 +124,18 @@ describe("periodic sync", () => {
 		expect(ha.sendButtonState.mock.calls).toEqual([[buttonA, "off"], [buttonC, "off"]]);
 	});
 
+	test("a button that disconnects while pressed is reported 'off' by the next tick, not 'on' until it reconnects", () => {
+		const buttonC = mkButton("aa:aa:aa:00:00:42");
+		buttonManager.__setButtons([buttonA, buttonC]);
+
+		down(buttonC);
+		fire("buttonDisconnected", buttonC);
+		jest.clearAllMocks();
+		jest.advanceTimersByTime(CFG.SYNC_TIME);
+
+		expect(ha.sendButtonState.mock.calls).toEqual([[buttonA, "off"], [buttonC, "off"]]);
+	});
+
 	test("a (re)connect while pressed makes the next tick report 'off'", () => {
 		const buttonC = mkButton("aa:aa:aa:00:00:22");
 		buttonManager.__setButtons([buttonA, buttonC]);
@@ -177,6 +189,33 @@ describe("button lifecycle events", () => {
 
 		expect(ha.sendButtonConnectivityState).toHaveBeenCalledTimes(1);
 		expect(ha.sendButtonConnectivityState).toHaveBeenCalledWith(b);
+	});
+
+	test("buttonDisconnected turns a pressed button off at once and clears the press, leaving the click state alone", () => {
+		const b = mkButton("aa:aa:aa:00:00:40");
+		buttonManager.__addButton(b);
+		utils.setButtonEventTimestamp(b, 999);
+		utils.setButtonEventEmitted(b, C.CLICK_SINGLE);
+
+		down(b);
+		jest.clearAllMocks();
+		fire("buttonDisconnected", b);
+
+		expect(ha.sendButtonState.mock.calls).toEqual([[b, "off"]]);
+		expect(ha.sendButtonConnectivityState).toHaveBeenCalledWith(b);
+		expect(utils.getButtonState(b)).toEqual({ pressedTimestamp: 0, eventTimestamp: 999, eventEmitted: "single" });
+	});
+
+	test("buttonDisconnected on a button that isn't pressed sends only connectivity", () => {
+		const b = mkButton("aa:aa:aa:00:00:41");
+		buttonManager.__addButton(b);
+
+		down(b); advance(PRESS_MS); up(b);
+		jest.clearAllMocks();
+		fire("buttonDisconnected", b);
+
+		expect(ha.sendButtonState).not.toHaveBeenCalled();
+		expect(ha.sendButtonConnectivityState.mock.calls).toEqual([[b]]);
 	});
 
 	test("buttonDown turns the state on, stamps the press, and leaves the click state untouched", () => {

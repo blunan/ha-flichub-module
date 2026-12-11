@@ -71,6 +71,10 @@ buttonManager.on("buttonDisconnected", function(obj) {
 		return;
 	}
 	logger.warn("onButtonDisconnected detected for " + utils.getButtonFriendlyName(button));
+	if(utils.isButtonPressed(button)) {
+		utils.clearButtonPressedTimestamp(button);
+		ha.sendButtonState(button, C.BUTTON_STATE_OFF);
+	}
 	ha.sendButtonConnectivityState(button);
 });
 
