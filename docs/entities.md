@@ -65,7 +65,7 @@ Setting `WARNING_BATTERY_LEVEL` lower than 5 turns the warning icon off.
 
 | Entity | Sent when |
 |---|---|
-| Button state | The module starts, the button connects, on every press and release, and every [`SYNC_TIME`](configuration.md#sync-time) |
+| Button state | The module starts, the button connects, on every press and release, when a pressed button disconnects, and every [`SYNC_TIME`](configuration.md#sync-time) |
 | Battery | The module starts, the button connects, and every [`SYNC_TIME`](configuration.md#sync-time) |
 | Connectivity | The module starts, the button connects or disconnects, the connection is verified, and every `SYNC_TIME` |
 
