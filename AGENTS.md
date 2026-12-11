@@ -88,7 +88,7 @@ The ESLint configuration intentionally flags Node-only globals in `flic_hub_modu
 
 ### Button lifecycle and state
 
-`main.js` registers handlers with the Flic Hub `buttons` module and initializes buttons already known to the hub. Preserve the existing lifecycle responsibilities:
+`main.js` registers handlers with the Flic Hub `buttons` module and initializes buttons already known to the hub. It also initializes each button as it's paired (`buttonAdded`). Preserve the existing lifecycle responsibilities:
 
 - Initialization creates the per-button event state and publishes the initial off, battery, and connectivity states to Home Assistant.
 - A connection initializes the button again; readiness and disconnection update connectivity.

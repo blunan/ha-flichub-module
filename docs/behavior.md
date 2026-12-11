@@ -55,10 +55,11 @@ The regular updates begin after the first `SYNC_TIME` interval.
 
 ## Connections and disconnections { #connections }
 
-The hub reports three connection events for each button, and the module reacts to each:
+The hub reports these events for each button, and the module reacts to each:
 
 | The hub reports | When | The module |
 |---|---|---|
+| Added | The button was paired with the hub, from any source | Clears the click tracking and sends the button state (`off`), battery, and connectivity, so the entities exist before the button first connects |
 | Connected | The button made a physical connection, not yet verified | Clears the click tracking and sends the button state (`off`), battery, and connectivity |
 | Ready | The connection is verified; presses can be delivered from now on | Sends connectivity, now `on` |
 | Disconnected | The signal is too weak, the hub lost sync with the button, or the button went to sleep | Sends connectivity as `off` |

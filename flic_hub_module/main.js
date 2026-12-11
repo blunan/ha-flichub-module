@@ -44,6 +44,11 @@ function deleteButton(button) {
 	ha.sendRemovedState(button);
 }
 
+buttonManager.on("buttonAdded", function(obj) {
+	logger.info("onButtonAdded detected for " + utils.getButtonFriendlyName(obj.button));
+	initButton(obj.button);
+});
+
 buttonManager.on("buttonConnected", function(obj) {
 	const button = getKnownButton("buttonConnected", obj);
 	if(button == null) {
