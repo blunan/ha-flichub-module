@@ -33,9 +33,10 @@ config.js  -> constants.js
 
 `main.js` does its work as soon as the hub loads it:
 
-1. **Initial sync:** for every button from `getButtons()`, it resets the button's click state and sends the button state (`off`), battery, and connectivity.
-2. **Periodic sync:** `setInterval` sends the button state (`on` while `pressedTimestamp` is not `0`, otherwise `off`), battery, and connectivity of every button again every `SYNC_TIME` milliseconds.
-3. **Event handlers:** it registers a handler for each button event below.
+1. **Press age limit:** it sets `buttonManager.maxAge` to `MAX_QUEUED_TIME`, only when the option is a number or `null`. Any other value, including `undefined` from a `config.js` that predates the option, leaves `maxAge` alone, and a value that is set but not a number or `null` is logged as a warning.
+2. **Initial sync:** for every button from `getButtons()`, it resets the button's click state and sends the button state (`off`), battery, and connectivity.
+3. **Periodic sync:** `setInterval` sends the button state (`on` while `pressedTimestamp` is not `0`, otherwise `off`), battery, and connectivity of every button again every `SYNC_TIME` milliseconds.
+4. **Event handlers:** it registers a handler for each button event below.
 
 ## Button events { #button-events }
 

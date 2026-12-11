@@ -69,6 +69,7 @@ CI ([`.github/workflows/test.yml`](https://github.com/blunan/ha-flichub-module/b
 | Test file | Target source | Key coverage & responsibilities |
 | :--- | :--- | :--- |
 | [`main.test.js`](https://github.com/blunan/ha-flichub-module/blob/main/test/main.test.js) | `flic_hub_module/main.js` | Button lifecycle handlers (`load`, `connected`, `ready`, `disconnected`, `deleted`), events for buttons the hub no longer knows, periodic background sync (`SYNC_TIME`), gesture arming and state transitions, phantom/duplicate click suppression, and Home Assistant contract assertions. |
+| [`main.max-age.test.js`](https://github.com/blunan/ha-flichub-module/blob/main/test/main.max-age.test.js) | `flic_hub_module/main.js` | Startup handling of `MAX_QUEUED_TIME`: missing from an older `config.js`, `null`, a number, and other values, which are ignored with a warning. Each case loads `main.js` in its own `jest.isolateModules` registry, because `main.test.js` loads it once. |
 | [`ha.test.js`](https://github.com/blunan/ha-flichub-module/blob/main/test/ha.test.js) | `flic_hub_module/ha.js` | REST API request structures (`POST`, `DELETE`), URL path formatting, payload attributes, authentication headers (`Bearer` token), custom TLS certificates/hostname verification, and HTTP response logging & token redaction. |
 | [`utils.test.js`](https://github.com/blunan/ha-flichub-module/blob/main/test/utils.test.js) | `flic_hub_module/utils.js` | Button entity naming (`flic_<bdaddr>`), friendly names with suffixes, battery icon calculation with configurable threshold (`WARNING_BATTERY_LEVEL`), connectivity icons, and per-button event state isolation. |
 | [`logger.test.js`](https://github.com/blunan/ha-flichub-module/blob/main/test/logger.test.js) | `flic_hub_module/logger.js` | Log-level filtering (`NONE`, `ERROR`, `WARNING`, `INFO`, `DEBUG`) and console message formatting (`<timestamp> : <prefix> : <message>`). Spies on `console.log`. |
@@ -83,6 +84,7 @@ Jest maps `require("buttons")` directly to `test/mocks/buttons.js` via `package.
 
 - **Button isolation:** `getButtons()` and `getButton(bdaddr)` return shallow copies (`{ ...button }`), ensuring that changes inside the module under test do not corrupt test fixtures.
 - **Unknown buttons:** `getButton(bdaddr)` returns `null` for an address that isn't in the list, as the SDK does. Fire an event for such an address to test a button the hub no longer knows.
+- **`maxAge`:** `main.js` writes the `MAX_QUEUED_TIME` option to the mock's `maxAge` property when it loads, as it does on the hub's `buttons` module. Assert on that property to test the startup handling.
 - **`__setButtons(list)`:** Replaces the list of buttons known to the mock button manager.
 - **`__addButton(button)`:** Adds a button to the existing list.
 - **`__fire(event, eventObj)`:** Invokes the registered handler for `buttonDown`, `buttonUp`, `buttonSingleOrDoubleClickOrHold`, `buttonConnected`, `buttonReady`, `buttonDisconnected`, or `buttonDeleted`. Throws if no handler was registered.

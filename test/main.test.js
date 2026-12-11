@@ -7,6 +7,7 @@ jest.mock("../flic_hub_module/ha.js");
 jest.mock("../flic_hub_module/config", () => ({
 	...jest.requireActual("../flic_hub_module/config"),
 	MIN_EVENTS_OFFSET: 600,
+	MAX_QUEUED_TIME: 7,
 	SYNC_TIME: 60_000,
 	LOG_LEVEL: jest.requireActual("../flic_hub_module/constants").LOG_LEVEL_NONE,
 }));
@@ -67,6 +68,10 @@ beforeEach(() => {
 });
 
 describe("on load", () => {
+	test("the hub's maxAge is set from MAX_QUEUED_TIME", () => {
+		expect(buttonManager.maxAge).toBe(7);
+	});
+
 	test("each button gets state off, battery, and connectivity", () => {
 		expect(loadCalls.sendButtonState).toEqual([
 			[buttonA, C.BUTTON_STATE_OFF],

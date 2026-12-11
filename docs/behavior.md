@@ -46,7 +46,7 @@ Every [`SYNC_TIME`](configuration.md#sync-time) milliseconds (default: 1 minute)
 
 ## When the module starts { #module-start }
 
-When the module starts (in the IDE or via **Restart after crash**), it executes the following for each paired button:
+When the module starts (in the IDE or via **Restart after crash**), it first sets the hub's limit on the age of a press from [`MAX_QUEUED_TIME`](configuration.md#max-queued-time), then executes the following for each paired button:
 
 1. Clears the button's click tracking, so the first click needs a fresh press (rule 1).
 2. Sends the button state as `off`, the battery level, and the connectivity.
@@ -63,7 +63,7 @@ The hub reports three connection events for each button, and the module reacts t
 | Ready | The connection is verified; presses can be delivered from now on | Sends connectivity, now `on` |
 | Disconnected | The signal is too weak, the hub lost sync with the button, or the button went to sleep | Sends connectivity as `off`; if the button was pressed, also sends the button state as `off` and stops tracking the press |
 
-A press made while the button is disconnected reaches the hub if the button reconnects within 15 seconds; otherwise the hub drops it. A press cut off by a disconnection ends at once: the button state turns `off` rather than staying `on` until the button reconnects, because the release can arrive late or be dropped. If the hub then delivers a queued hold from that press after the reconnect, the module turns the state `on` again until the hold's release.
+A press made while the button is disconnected reaches the hub if the button reconnects within [`MAX_QUEUED_TIME`](configuration.md#max-queued-time) seconds (default: `15`); otherwise the hub drops it. A press cut off by a disconnection ends at once: the button state turns `off` rather than staying `on` until the button reconnects, because the release can arrive late or be dropped. If the hub then delivers a queued hold from that press after the reconnect, the module turns the state `on` again until the hold's release.
 
 ## When Home Assistant restarts { #home-assistant-restarts }
 

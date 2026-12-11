@@ -95,7 +95,7 @@ The hub doesn't know the battery level yet. The module sends `unknown` until the
 
 ## Connectivity is `off` but the button works { #connectivity-off }
 
-Disconnections occur normally when buttons sleep, lose synchronization, or experience low signal. Presses made while disconnected are delivered if the button reconnects within 15 seconds. If presses drop frequently, reduce the physical distance between the button and the hub.
+Disconnections occur normally when buttons sleep, lose synchronization, or experience low signal. Presses made while disconnected are delivered if the button reconnects within [`MAX_QUEUED_TIME`](configuration.md#max-queued-time) seconds (15 by default); the hub drops older ones. If presses drop frequently, reduce the physical distance between the button and the hub.
 
 ## Entities are missing after Home Assistant restarts { #missing-after-restart }
 
