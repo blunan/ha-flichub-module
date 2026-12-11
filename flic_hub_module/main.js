@@ -131,6 +131,6 @@ buttonManager.on("buttonSingleOrDoubleClickOrHold", function(obj) {
 		}
 		utils.setButtonEventTimestamp(button, timestamp);
 		utils.setButtonEventEmitted(button, clickType);
-		ha.sendButtonEvent(button, clickType);
+		ha.sendButtonEvent(button, clickType, obj.age);
 	}
 });

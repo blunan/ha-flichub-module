@@ -50,14 +50,15 @@ exports.sendButtonConnectivityState = function(button) {
 	});
 }
 
-exports.sendButtonEvent = function(button, clickType) {
+exports.sendButtonEvent = function(button, clickType, queuedTime) {
 	notifyHomeAssistant({
 		'method': "POST",
 		'url': CFG.SERVER_HOST + "/api/events/flic_click",
 		'content': JSON.stringify({
 			'button_name': utils.getButtonName(button),
 			'button_address': button.bdaddr,
-			'click_type': clickType
+			'click_type': clickType,
+			'queued_time': typeof queuedTime === "number" && isFinite(queuedTime) ? queuedTime : 0
 		})
 	});
 }

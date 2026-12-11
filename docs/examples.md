@@ -15,6 +15,7 @@ Every click the module accepts fires a `flic_click` event in Home Assistant, wit
 | `button_name` | `flic_80e4da779fc7` | `flic_` followed by the button's Bluetooth address without colons |
 | `button_address` | `80:e4:da:77:9f:c7` | The button's Bluetooth address |
 | `click_type` | `single`, `double`, or `hold` | The gesture |
+| `queued_time` | `0` | Seconds the button queued the click before the hub received it (an integer): `0` unless the click was queued |
 
 `button_name` always uses the `flic_<address>` format without colons (e.g. `flic_80e4da779fc7`), matching the button entity ID. It does not change if you rename the button in the Flic app.
 
@@ -152,6 +153,7 @@ In Home Assistant, go to **Developer tools** > **Events**:
     button_name: flic_80e4da779fc7
     button_address: "80:e4:da:77:9f:c7"
     click_type: double
+    queued_time: 0
     ```
 
 ## Dashboard card { #dashboard }
@@ -178,6 +180,4 @@ Because the entities [can't be renamed from the UI](entities.md#no-unique-id), s
 
 ## Coming from the flicd add-on { #coming-from-flicd }
 
-Automations written for [pschmitt's flicd add-on](https://github.com/pschmitt/home-assistant-addons) remain compatible. The module emits identical [event types and payload data](https://www.home-assistant.io/integrations/flic): `flic_click` with `button_name`, `button_address`, and `click_type`.
-
-Only `queued_time` isn't sent. Automations that use it need a different approach.
+Automations written for [pschmitt's flicd add-on](https://github.com/pschmitt/home-assistant-addons) remain compatible. The module emits identical [event types and payload data](https://www.home-assistant.io/integrations/flic): `flic_click` with `button_name`, `button_address`, `click_type`, and `queued_time`.

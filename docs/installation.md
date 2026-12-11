@@ -42,7 +42,7 @@ The IDE then looks like this:
     - `sensor.flic_<address>_battery`: battery percentage (`0`–`100`%).
     - `binary_sensor.flic_<address>_connectivity`: hub connection status (`on` / `off`).
 2. Press and hold a button: its `binary_sensor.flic_<address>` entity turns `on` while you hold it and `off` when you let go.
-3. To verify click events, go to **Developer tools** > **Events**, start listening to `flic_click`, and click the button. Events arrive with `button_name`, `button_address`, and `click_type` (`single`, `double`, or `hold`). See [Entities](entities.md) for details on attributes and icons.
+3. To verify click events, go to **Developer tools** > **Events**, start listening to `flic_click`, and click the button. Events arrive with `button_name`, `button_address`, `click_type` (`single`, `double`, or `hold`), and `queued_time`. See [Entities](entities.md) for details on attributes and icons.
 
 With `LOG_LEVEL` at its default, `C.LOG_LEVEL_WARNING`, the **Console** at the bottom of the IDE stays quiet unless something needs your attention. If nothing shows up in Home Assistant, see [Troubleshooting](troubleshooting.md).
 

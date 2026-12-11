@@ -122,7 +122,7 @@ All requests route through `notifyHomeAssistant()` in `ha.js`, which attaches be
 | `sendButtonState` | `POST /api/states/binary_sensor.flic_<address>` | `state`: `on` or `off`; `attributes`: `friendly_name` |
 | `sendButtonBatteryState` | `POST /api/states/sensor.flic_<address>_battery` | `state`: the level, or `unknown`; `attributes`: `device_class: battery`, `unit_of_measurement: %`, `state_class: measurement`, `icon`, `friendly_name` |
 | `sendButtonConnectivityState` | `POST /api/states/binary_sensor.flic_<address>_connectivity` | `state`: `on` or `off`, from the button's `ready` flag; `attributes`: `device_class: connectivity`, `icon`, `friendly_name` |
-| `sendButtonEvent` | `POST /api/events/flic_click` | `button_name`, `button_address`, `click_type` |
+| `sendButtonEvent` | `POST /api/events/flic_click` | `button_name`, `button_address`, `click_type`, `queued_time`: the SDK event's `age` in seconds (`0` unless queued), or `0` when it isn't a number |
 | `sendRemovedState` | `DELETE` each of the three state paths | — |
 
 These entity IDs, event names, payload keys, and values are a compatibility contract with users' automations, the [blueprint](examples.md#blueprint), and the flicd add-on. Change them only on purpose, together with the README, these docs, the blueprint, and the contract tests.

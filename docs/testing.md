@@ -130,7 +130,7 @@ Comparing expectations against `constants.js` hides an accidental contract chang
 - **Click types:** `"single"`, `"double"`, `"hold"`
 - **Binary sensor states:** `"on"`, `"off"`
 - **Battery state and icon:** `"unknown"`, `"mdi:battery-unknown"`, `50`, `"mdi:battery-50"`
-- **Event types and payloads:** `event_type: "flic_click"`, payload keys `button_name`, `button_address`, `click_type`
+- **Event types and payloads:** `event_type: "flic_click"`, payload keys `button_name`, `button_address`, `click_type`, `queued_time`
 - **Entity IDs:** `binary_sensor.flic_<address>`, `sensor.flic_<address>_battery`, `binary_sensor.flic_<address>_connectivity`
 - **HTTP endpoints and methods:** `POST`, `DELETE`, `/api/states/...`, `/api/events/flic_click`
 

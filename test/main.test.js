@@ -330,9 +330,39 @@ describe("buttonSingleOrDoubleClickOrHold", () => {
 		single(b);
 
 		expect(ha.sendButtonEvent).toHaveBeenCalledTimes(1);
-		expect(ha.sendButtonEvent).toHaveBeenCalledWith(b, C.CLICK_SINGLE);
+		expect(ha.sendButtonEvent).toHaveBeenCalledWith(b, C.CLICK_SINGLE, undefined);
 		expect(utils.getButtonEventTimestamp(b)).toBe(Date.now());
 		expect(utils.getButtonEventEmitted(b)).toBe(C.CLICK_SINGLE);
+	});
+
+	// age is the SDK's "seconds ago the event happened (0 unless queued)"; ha.js turns it into queued_time.
+	test.each([
+		["single", SINGLE, C.CLICK_SINGLE],
+		["double", DOUBLE, C.CLICK_DOUBLE],
+	])("a queued %s click passes the event's age to Home Assistant", (_, gesture, clickType) => {
+		const b = mkButton(gesture === SINGLE ? "aa:aa:aa:00:00:a1" : "aa:aa:aa:00:00:a2");
+		buttonManager.__addButton(b);
+
+		down(b);
+		advance(PRESS_MS);
+		up(b);
+		advance(CLICK_REPORT_MS);
+		clickEvent(b, Object.assign({ age: 4 }, gesture));
+
+		expect(ha.sendButtonEvent).toHaveBeenCalledTimes(1);
+		expect(ha.sendButtonEvent).toHaveBeenCalledWith(b, clickType, 4);
+	});
+
+	test("a hold passes the event's age to Home Assistant", () => {
+		const b = mkButton("aa:aa:aa:00:00:a3");
+		buttonManager.__addButton(b);
+
+		down(b);
+		advance(PRESS_MS);
+		clickEvent(b, Object.assign({ age: 4 }, HOLD));
+
+		expect(ha.sendButtonEvent).toHaveBeenCalledTimes(1);
+		expect(ha.sendButtonEvent).toHaveBeenCalledWith(b, C.CLICK_HOLD, 4);
 	});
 
 	test("a double click is sent as 'double'; its spurious release single is ignored", () => {
