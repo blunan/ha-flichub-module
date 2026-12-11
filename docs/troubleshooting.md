@@ -50,7 +50,7 @@ When a request fails, the module logs two lines: the request it tried to send (m
 | `301`, `302`, `307`, `308` | A proxy answered with a redirect, often from `http://` to `https://`, so the update or event isn't delivered. Point `SERVER_HOST` at the final address |
 | `401 Unauthorized` | The token is wrong, incomplete, or revoked, or its user isn't an administrator. If it stays wrong, [Home Assistant can ban the hub's IP address](#ip-ban) |
 | `403 Forbidden` | Home Assistant banned the hub's IP address; see [Home Assistant banned the hub](#ip-ban) |
-| `404 Not Found` | The URL is wrong: check that `SERVER_HOST` has no path, and that the API integration is loaded |
+| `404 Not Found` | The URL is wrong: check that `SERVER_HOST` has no path or trailing slash, and that the API integration is loaded |
 | `502`, `503`, `504` | A reverse proxy in front of Home Assistant can't reach it |
 | Any other | [Report it](#report-a-problem) with the console output |
 
