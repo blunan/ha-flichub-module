@@ -39,12 +39,13 @@ config.js  -> constants.js
 
 ## Button events { #button-events }
 
-SDK events include only `bdaddr` and click flags; handlers look up the full button object using `getButton(bdaddr)`. `buttonDeleted` requires only `bdaddr`.
+SDK events include only `bdaddr` and click flags; handlers look up the full button object using `getButton(bdaddr)`. `buttonDeleted` requires only `bdaddr`, and `buttonAdded` carries the full button in `obj.button`, so it needs no lookup.
 
 `getButton` returns `null` when the hub no longer knows the button, for example when it was removed before a queued event reached its handler. Every handler that calls it logs a warning and returns early: it sends nothing to Home Assistant and leaves the button's click state alone.
 
 | SDK event | Click state | Sent to Home Assistant |
 |---|---|---|
+| `buttonAdded` | Reset | Button state `off`, battery, connectivity |
 | `buttonConnected` | Reset | Button state `off`, battery, connectivity |
 | `buttonReady` | — | Connectivity |
 | `buttonDisconnected` | — | Connectivity |

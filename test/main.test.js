@@ -138,6 +138,22 @@ describe("periodic sync", () => {
 });
 
 describe("button lifecycle events", () => {
+	// The SDK's buttonAdded carries the full Button, so no getButton lookup is needed:
+	// the button is deliberately left out of the mock.
+	test("buttonAdded initializes the button carried by the event", () => {
+		const b = mkButton("aa:aa:aa:00:00:45", { name: "Kitchen", batteryStatus: 80 });
+		utils.setButtonPressedTimestamp(b, Date.now());
+		utils.setButtonEventTimestamp(b, 999);
+		utils.setButtonEventEmitted(b, C.CLICK_HOLD);
+
+		buttonManager.__fire("buttonAdded", { button: b });
+
+		expect(ha.sendButtonState.mock.calls).toEqual([[b, "off"]]);
+		expect(ha.sendButtonBatteryState.mock.calls).toEqual([[b]]);
+		expect(ha.sendButtonConnectivityState.mock.calls).toEqual([[b]]);
+		expect(utils.getButtonState(b)).toEqual({ pressedTimestamp: 0, eventTimestamp: 0, eventEmitted: "none" });
+	});
+
 	test("buttonConnected re-initializes the button resolved via getButton", () => {
 		const b = mkButton("aa:aa:aa:00:00:01");
 		buttonManager.__addButton(b);

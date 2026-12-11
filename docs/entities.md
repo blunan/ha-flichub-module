@@ -65,9 +65,9 @@ Setting `WARNING_BATTERY_LEVEL` lower than 5 turns the warning icon off.
 
 | Entity | Sent when |
 |---|---|
-| Button state | The module starts, the button connects, on every press and release, and every [`SYNC_TIME`](configuration.md#sync-time) |
-| Battery | The module starts, the button connects, and every [`SYNC_TIME`](configuration.md#sync-time) |
-| Connectivity | The module starts, the button connects or disconnects, the connection is verified, and every `SYNC_TIME` |
+| Button state | The module starts, the button is paired, the button connects, on every press and release, and every [`SYNC_TIME`](configuration.md#sync-time) |
+| Battery | The module starts, the button is paired, the button connects, and every [`SYNC_TIME`](configuration.md#sync-time) |
+| Connectivity | The module starts, the button is paired, the button connects or disconnects, the connection is verified, and every `SYNC_TIME` |
 
 Entities do not persist across Home Assistant restarts. All three restore on the next regular update. See [When Home Assistant restarts](behavior.md#home-assistant-restarts).
 

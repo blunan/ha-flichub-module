@@ -8,7 +8,7 @@ The module runs on your Flic Hub. To install it, create a module in the hub's On
 
 ## Before you start
 
-- **Pair your buttons** with the Flic Hub. The module picks up every button the hub knows about, including ones you pair later.
+- **Pair your buttons** with the Flic Hub. The module picks up every button the hub knows about, including ones you pair later, whose entities appear in Home Assistant as soon as you pair them.
 - **Create a Long-Lived Access Token** in Home Assistant: open your [profile](https://www.home-assistant.io/docs/authentication/#your-account-profile), go to the **Security** tab, and select **Create token** under **Long-lived access tokens**. Copy it immediately; Home Assistant displays it only once. The token must belong to an administrator to set states and fire events via the API.
 - **Check the API integration:** The module requires the [Home Assistant REST API](https://developers.home-assistant.io/docs/api/rest), provided by the [API integration](https://www.home-assistant.io/integrations/api) (enabled by default). If you removed `default_config:`, add `api:` to `configuration.yaml`.
 - **Note the address** the hub should use to reach Home Assistant, such as `https://192.168.1.20:8123`. If Home Assistant uses a self-signed certificate, read [HTTPS and certificates](https.md) as well.
